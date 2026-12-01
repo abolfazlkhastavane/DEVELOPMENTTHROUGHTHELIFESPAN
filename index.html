@@ -3,30 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f5f1">
+  <meta name="theme-color" content="#eee8dc">
   <meta name="description" content="یک محیط مطالعهٔ مینیمال برای کتاب‌های Markdown روی GitHub Pages">
   <title>کتاب‌خوان | Markdown Reader</title>
   <style>
-    /* All bundled fonts are served locally. Latin glyphs use IBM Plex / Inter;
-       Persian glyphs use the matching Arabic font fallback where needed. */
-    @font-face { font-family: "IBM Plex Sans"; src: url('./assets/fonts/ibm-plex/IBMPlexSans-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-    @font-face { font-family: "IBM Plex Sans"; src: url('./assets/fonts/ibm-plex/IBMPlexSans-Bold.woff2') format('woff2'); font-weight: 700 900; font-display: swap; }
-    @font-face { font-family: "IBM Plex Mono"; src: url('./assets/fonts/ibm-plex/IBMPlexMono-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-    @font-face { font-family: "IBM Plex Mono"; src: url('./assets/fonts/ibm-plex/IBMPlexMono-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
-    @font-face { font-family: "IBM Plex Serif"; src: url('./assets/fonts/ibm-plex/IBMPlexSerif-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-    @font-face { font-family: "IBM Plex Serif"; src: url('./assets/fonts/ibm-plex/IBMPlexSerif-SemiBold.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
-    @font-face { font-family: "Noto Sans Arabic"; src: url('./assets/fonts/noto/NotoSansArabic-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-    @font-face { font-family: "Noto Sans Arabic"; src: url('./assets/fonts/noto/NotoSansArabic-Medium.woff2') format('woff2'); font-weight: 500 600; font-display: swap; }
-    @font-face { font-family: "Noto Sans Arabic"; src: url('./assets/fonts/noto/NotoSansArabic-Bold.woff2') format('woff2'); font-weight: 700 900; font-display: swap; }
-    @font-face { font-family: "Noto Naskh Arabic"; src: url('./assets/fonts/noto/NotoNaskhArabic-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-    @font-face { font-family: "Noto Naskh Arabic"; src: url('./assets/fonts/noto/NotoNaskhArabic-Medium.woff2') format('woff2'); font-weight: 500 600; font-display: swap; }
-    @font-face { font-family: "Noto Naskh Arabic"; src: url('./assets/fonts/noto/NotoNaskhArabic-Bold.woff2') format('woff2'); font-weight: 700 900; font-display: swap; }
-    @font-face { font-family: "Amiri"; src: url('./assets/fonts/amiri/Amiri-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-    @font-face { font-family: "Amiri"; src: url('./assets/fonts/amiri/Amiri-Bold.woff2') format('woff2'); font-weight: 700 900; font-display: swap; }
-    @font-face { font-family: "Inter"; src: url('./assets/fonts/inter/Inter-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-    @font-face { font-family: "Inter"; src: url('./assets/fonts/inter/Inter-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
-    @font-face { font-family: "Inter"; src: url('./assets/fonts/inter/Inter-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
-    @font-face { font-family: "Inter"; src: url('./assets/fonts/inter/Inter-Bold.woff2') format('woff2'); font-weight: 700 900; font-display: swap; }
     :root {
       color-scheme: light;
       --bg: #f5f4f0;
@@ -319,173 +299,483 @@
       a { color: black !important; text-decoration: none !important; }
     }
 
-    /* ── Quiet editorial redesign ───────────────────────────────────── */
-    :root {
-      color-scheme: light;
-      --bg: #f7f6f2;
-      --surface: #fcfbf8;
-      --surface-2: #f0eee8;
-      --surface-3: #e7e4dc;
-      --text: #232520;
-      --muted: #73766e;
-      --muted-2: #a0a198;
-      --line: #e8e5de;
-      --accent: #ad674f;
-      --accent-strong: #8d503d;
-      --accent-soft: #f3e9e3;
-      --danger: #b65b55;
-      --shadow: 0 16px 42px rgba(37,34,29,.10);
-      --reader-width: 710px;
-      --reader-size: 19px;
-      --reader-leading: 1.96;
-      --ui-font: "IBM Plex Sans", "Noto Sans Arabic", Tahoma, sans-serif;
-      --reading-font: "IBM Plex Sans", "Noto Sans Arabic", sans-serif;
-      --reading-font-ltr: "IBM Plex Serif", Georgia, serif;
-      --topbar-height: 58px;
-      --sidebar-width: 258px;
-      --toc-width: 164px;
-    }
-    [data-theme="dark"] {
-      color-scheme: dark;
-      --bg: #171a18; --surface: #1d211e; --surface-2: #252a26; --surface-3: #343a35;
-      --text: #e9e8e2; --muted: #a2a59c; --muted-2: #777e75; --line: #303630;
-      --accent: #d08b72; --accent-strong: #e1a18a; --accent-soft: #332720;
-      --shadow: 0 16px 42px rgba(0,0,0,.24);
-    }
-    [data-theme="sepia"] {
-      color-scheme: light;
-      --bg: #f2ecdf; --surface: #fbf6ed; --surface-2: #eee5d6; --surface-3: #e5d9c6;
-      --text: #42392f; --muted: #807363; --muted-2: #a0927f; --line: #e5dac9;
-      --accent: #916b4a; --accent-strong: #795637; --accent-soft: #eee3d2;
-      --shadow: 0 16px 42px rgba(69,51,29,.08);
-    }
-    body { font-family: var(--ui-font); letter-spacing: -.01em; }
-    .topbar {
-      height: var(--topbar-height); padding-inline: clamp(12px,2.2vw,28px); gap: 10px;
-      background: var(--surface); backdrop-filter: none; border-bottom-color: var(--line);
-    }
-    .brand { min-width: 0; gap: 9px; }
-    .brand-mark { width: 30px; height: 30px; border-radius: 8px; background: transparent; color: var(--accent-strong); }
-    .brand-mark .icon { width: 20px; height: 20px; }
-    .brand-name { font-family: "IBM Plex Sans", "Noto Sans Arabic", sans-serif; font-size: 12px; font-weight: 700; letter-spacing: -.15px; }
-    .brand-sub { font-size: 9px; color: var(--muted-2); }
-    .book-top-title { max-width: 34vw; color: var(--muted-2); font-size: 11px; }
-    .icon-btn { width: 33px; height: 33px; border-radius: 7px; color: var(--muted); }
-    .icon-btn:hover { border-color: transparent; background: var(--surface-2); }
-    .search-trigger {
-      min-width: 174px; height: 33px; border-radius: 7px; border-color: transparent;
-      background: var(--bg); font-size: 11px; padding-inline: 9px;
-    }
-    .search-trigger .key { border: 0; background: transparent; color: var(--muted-2); }
-    .app-shell { grid-template-columns: var(--sidebar-width) minmax(0,1fr); }
-    .sidebar {
-      width: var(--sidebar-width); padding: 28px 17px 18px; gap: 22px;
-      background: var(--surface); border-inline-end-color: var(--line); box-shadow: none;
-    }
-    .book-card { padding: 0 7px; }
-    .book-kicker { font-size: 9px; font-weight: 600; color: var(--accent-strong); letter-spacing: .9px; margin-bottom: 7px; }
-    .book-title { font-size: 16px; line-height: 1.55; font-weight: 650; letter-spacing: -.35px; }
-    .book-subtitle { font-size: 10px; line-height: 1.8; margin-top: 4px; }
-    .book-meta { gap: 6px 10px; margin-top: 10px; font-size: 9px; }
-    .progress-card { padding: 0 7px; border: 0; border-radius: 0; background: transparent; }
-    .progress-head { font-size: 9px; }
-    .progress-track { height: 2px; margin-top: 8px; background: var(--surface-3); }
-    .progress-fill { background: var(--accent); }
-    .side-heading { padding-inline: 7px; margin-bottom: 7px; color: var(--muted-2); font-size: 9px; font-weight: 650; letter-spacing: .45px; }
-    .tree-row { min-height: 32px; border-radius: 5px; padding-inline: 7px; font-size: 10.5px; gap: 5px; }
-    .tree-row.selected { background: transparent; color: var(--accent-strong); box-shadow: inset -2px 0 0 var(--accent); font-weight: 700; }
-    .tree-row:hover { background: var(--surface-2); }
-    .tree-num { font-size: 9px; }
-    .tree-children { margin-inline-start: 10px; padding-inline-start: 7px; }
-    .side-section { min-width: 0; }
-    .side-bottom { border-top-color: var(--line); padding-top: 11px; }
-    .side-bottom-text { display: none; }
-    .github-link { font-size: 9px; }
-    .main-area { grid-template-columns: minmax(0,1fr) var(--toc-width); }
-    .reader-column { padding: 38px clamp(22px,4.2vw,66px) 100px; }
-    .reader-inner { width: min(100%,var(--reader-width)); }
-    .breadcrumbs { gap: 6px; font-size: 9px; margin: 0 0 22px; color: var(--muted-2); }
-    .article-toolbar { margin-bottom: 13px; }
-    .article-kind { display: none; }
-    .article-tools { gap: 1px; }
-    .article-tools .icon-btn { width: 30px; height: 30px; }
-    .article-meta-line { margin-bottom: 18px; font-size: 9px; }
-    .markdown-body { font-family: var(--reading-font); font-size: var(--reader-size); line-height: var(--reader-leading); letter-spacing: -.015em; }
-    .markdown-body h1,.markdown-body h2,.markdown-body h3,.markdown-body h4 { font-family: var(--reading-font); letter-spacing: -.035em; font-weight: 700; }
-    .markdown-body h1 { font-size: clamp(30px,3.3vw,39px); line-height: 1.5; margin: 0 0 29px; font-weight: 750; }
-    .markdown-body h2 { font-size: 24px; line-height: 1.6; margin: 2.45em 0 .75em; padding: 0; border: 0; }
-    .markdown-body h3 { font-size: 19px; line-height: 1.7; margin: 1.8em 0 .55em; }
-    .markdown-body h4 { font-size: 16px; margin: 1.5em 0 .5em; }
-    .markdown-body p { margin-bottom: 1.45em; }
-    .markdown-body a { text-decoration-thickness: 1px; text-underline-offset: 4px; }
-    .markdown-body blockquote { margin: 1.8em 0; padding: 4px 18px; border-inline-start: 2px solid var(--accent); border-radius: 0; background: transparent; color: var(--muted); }
-    .markdown-body code { font-family: "IBM Plex Mono", monospace; font-size: .76em; border: 0; border-radius: 4px; background: var(--surface-2); padding: .18em .42em; }
-    .markdown-body pre { font-family: "IBM Plex Mono", monospace; border-radius: 8px; padding: 18px 20px; font-size: 12px; box-shadow: none; }
-    .markdown-body pre code { font-family: inherit; }
-    .markdown-body th,.markdown-body td { border-color: var(--line); }
-    .markdown-body th { background: var(--surface-2); }
-    .markdown-body hr { margin: 2.7em 0; background: var(--line); }
-    .markdown-body img { border-radius: 7px; }
-    .article-footer { margin-top: 48px; padding-top: 22px; }
-    .chapter-navigation { gap: 9px; }
-    .chapter-nav-card { min-height: 68px; border: 1px solid var(--line); border-radius: 7px; background: transparent; padding: 11px 13px; }
-    .chapter-nav-card:hover:not(:disabled) { box-shadow: none; transform: none; border-color: var(--accent); }
-    .chapter-nav-card .nav-overline { font-size: 9px; }
-    .chapter-nav-card .nav-title { font-size: 11px; }
-    .copyright-line { font-size: 9px; }
-    .toc-panel { padding: 38px 13px 20px; border-inline-start-color: var(--line); }
-    .toc-title { font-size: 9px; font-weight: 650; margin-bottom: 12px; }
-    .toc-list { gap: 2px; }
-    .toc-link { font-size: 9px; padding: 5px 9px; border-radius: 0; }
-    .toc-link.level-3 { font-size: 8.5px; }
-    .mobile-scrim { background: rgba(15,18,16,.22); backdrop-filter: blur(2px); }
-    .reader-status { border-radius: 6px; box-shadow: var(--shadow); font-size: 10px; }
-    .overlay { background: rgba(16,18,16,.28); backdrop-filter: blur(3px); }
-    .dialog { border-radius: 11px; border-color: var(--line); box-shadow: 0 20px 70px rgba(0,0,0,.16); }
-    .dialog-head,.settings-head { padding: 13px 16px; border-color: var(--line); }
-    .settings-title { font-size: 13px; font-weight: 700; }
-    .settings-body { padding: 16px; gap: 16px; }
-    .setting-label { font-size: 10px; }
-    .setting-select { border-color: var(--line); border-radius: 7px; padding: 10px 11px; font-size: 11px; }
-    .setting-row input[type="range"] { accent-color: var(--accent); }
-    .segmented { border-radius: 7px; padding: 2px; }
-    .segment { border-radius: 5px; font-size: 10px; padding: 7px 4px; }
-    .segment.selected { box-shadow: none; color: var(--accent-strong); }
-    .settings-note { font-size: 9px; }
-    .settings-advanced { border-top: 1px solid var(--line); padding-top: 11px; }
-    .settings-advanced summary { cursor: pointer; color: var(--muted); font-size: 10px; list-style: none; display: flex; justify-content: space-between; align-items: center; }
-    .settings-advanced summary::-webkit-details-marker { display:none; }
-    .settings-advanced summary::after { content: "+"; font-family: "IBM Plex Sans",sans-serif; font-size: 16px; color: var(--muted-2); }
-    .settings-advanced[open] summary::after { content: "−"; }
-    .settings-advanced .setting-row { margin-top: 15px; }
-    .mobile-bottom { border-top-color: var(--line); background: color-mix(in srgb,var(--surface) 96%,transparent); backdrop-filter: blur(12px); }
-    .mobile-bottom button { color: var(--muted); font-size: 9px; }
-    .mobile-bottom button:active { color: var(--accent-strong); }
-    @media (max-width: 1250px) { .main-area { grid-template-columns: minmax(0,1fr); } .toc-panel { display:none; } }
-    @media (max-width: 960px) { .sidebar { box-shadow: none; } }
-    @media (max-width: 760px) {
-      :root { --topbar-height: 54px; --sidebar-width: min(86vw,300px); --reader-size: 18px; }
-      .topbar { padding-inline: 10px; gap: 6px; }
-      .brand-mark { width: 27px; height: 27px; }
-      .brand-name { font-size: 11px; }
-      .search-trigger { min-width: 32px; width: 32px; height: 32px; background: transparent; }
-      .top-actions .icon-btn { width: 31px; height: 31px; }
-      .sidebar { padding: 22px 15px 16px; box-shadow: 12px 0 45px rgba(0,0,0,.10); }
-      .reader-column { padding: 25px 20px 96px; }
-      .breadcrumbs { margin-bottom: 17px; }
-      .markdown-body h1 { font-size: 29px; }
-      .markdown-body h2 { font-size: 21px; }
-      .markdown-body h3 { font-size: 18px; }
-      .chapter-nav-card { padding: 10px; }
-      .mobile-bottom { padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); }
-      .mobile-bottom button { padding: 3px 10px; }
-      .overlay { padding: 7vh 12px 18px; }
-    }
-    @media (max-width: 390px) { .reader-column { padding-inline: 15px; } .chapter-navigation { grid-template-columns: 1fr; } }
+  </style>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Caveat:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Serif:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style id="paper-fable-theme">
+/* ──────────────────────────────────────────────────────────────
+   PAPER FABLE — warm, minimal, bookish reader theme
+   ────────────────────────────────────────────────────────────── */
+:root {
+  color-scheme: light;
+  --bg: #eee8dc;
+  --surface: #fbf8f0;
+  --surface-2: #f3eddf;
+  --surface-3: #e8dfcf;
+  --paper: #fffdf6;
+  --text: #342f29;
+  --muted: #82786b;
+  --muted-2: #a69b8a;
+  --line: #e6ddcd;
+  --accent: #b66550;
+  --accent-strong: #98513f;
+  --accent-soft: #f5e8df;
+  --danger: #a94e46;
+  --shadow: 0 18px 48px rgba(83, 65, 43, .12), 0 2px 6px rgba(83, 65, 43, .06);
+  --reader-width: 760px;
+  --reader-size: 19px;
+  --reader-leading: 2.02;
+  --ui-font: "IBM Plex Sans Arabic", "Vazirmatn", sans-serif;
+  --reading-font: "IBM Plex Sans Arabic", "Vazirmatn", sans-serif;
+  --reading-font-ltr: "Lora", "IBM Plex Serif", Georgia, serif;
+  --code-font: "IBM Plex Mono", monospace;
+  --topbar-height: 64px;
+  --sidebar-width: 268px;
+  --toc-width: 168px;
+}
+[data-theme="sepia"] {
+  color-scheme: light;
+  --bg: #eee8dc;
+  --surface: #fbf8f0;
+  --surface-2: #f3eddf;
+  --surface-3: #e8dfcf;
+  --paper: #fffdf6;
+  --text: #342f29;
+  --muted: #82786b;
+  --muted-2: #a69b8a;
+  --line: #e6ddcd;
+  --accent: #b66550;
+  --accent-strong: #98513f;
+  --accent-soft: #f5e8df;
+  --shadow: 0 18px 48px rgba(83, 65, 43, .12), 0 2px 6px rgba(83, 65, 43, .06);
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #24231f;
+  --surface: #2c2a25;
+  --surface-2: #353229;
+  --surface-3: #484236;
+  --paper: #302e28;
+  --text: #eee7d9;
+  --muted: #b6aa98;
+  --muted-2: #918777;
+  --line: #494338;
+  --accent: #d78a70;
+  --accent-strong: #e9a48c;
+  --accent-soft: #43342e;
+  --shadow: 0 18px 48px rgba(0,0,0,.24);
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f2efe8;
+  --surface: #fffefa;
+  --surface-2: #f6f2e9;
+  --surface-3: #e9e3d8;
+  --paper: #fffefa;
+  --text: #33312c;
+  --muted: #817d73;
+  --muted-2: #a6a195;
+  --line: #e9e5dc;
+  --accent: #a76552;
+  --accent-strong: #8d5140;
+  --accent-soft: #f5ebe5;
+  --shadow: 0 18px 48px rgba(68,58,43,.09);
+}
+* { box-sizing: border-box; }
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: #c9bca8 transparent;
+}
+body {
+  min-height: 100vh;
+  color: var(--text);
+  font-family: var(--ui-font);
+  letter-spacing: -.012em;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 18% 8%, rgba(255,255,255,.55), transparent 34%),
+    radial-gradient(rgba(115,91,61,.045) .65px, transparent .8px),
+    linear-gradient(135deg, rgba(255,255,255,.08), transparent 50%);
+  background-size: auto, 7px 7px, auto;
+}
+button, input, select { font: inherit; }
+button { color: inherit; }
+.icon { width: 18px; height: 18px; stroke-width: 1.65; }
+
+/* Small publisher's masthead */
+.topbar {
+  height: var(--topbar-height);
+  padding: 0 clamp(16px, 3vw, 42px);
+  gap: 13px;
+  background: rgba(248,244,235,.88);
+  border-bottom: 1px solid rgba(177,158,130,.34);
+  backdrop-filter: blur(12px);
+}
+[data-theme="dark"] .topbar { background: rgba(44,42,37,.9); }
+.brand { min-width: 0; gap: 11px; color: var(--text); }
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--accent); color: #fff8eb;
+  box-shadow: 0 2px 0 rgba(87,48,35,.18);
+  transform: rotate(-5deg);
+}
+.brand-mark .icon { width: 19px; height: 19px; }
+.brand-name { font-family: "IBM Plex Sans Arabic", "Vazirmatn", sans-serif; font-size: 13px; font-weight: 700; letter-spacing: -.03em; }
+.brand-sub { margin-top: 1px; font-family: "Caveat", cursive; color: var(--muted); font-size: 13px; }
+.book-top-title { color: var(--muted-2); font-family: "Lora", serif; font-size: 11px; }
+.topbar-spacer { flex: 1; }
+.icon-btn {
+  width: 35px; height: 35px; border: 0; border-radius: 50%;
+  color: var(--muted); background: transparent;
+  transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+.icon-btn:hover { background: var(--accent-soft); color: var(--accent-strong); border: 0; }
+.icon-btn:active { transform: scale(.94); }
+.icon-btn.active { color: var(--accent-strong); background: var(--accent-soft); }
+#menuButton { color: var(--muted); }
+.search-trigger {
+  min-width: 190px; height: 36px; border: 1px dashed #d4c7b4;
+  border-radius: 999px; padding: 0 13px; gap: 8px;
+  color: var(--muted); background: rgba(255,253,247,.62); font-size: 11px;
+}
+[data-theme="dark"] .search-trigger { background: rgba(255,255,255,.035); border-color: var(--line); }
+.search-trigger:hover { border-color: var(--accent); color: var(--text); background: var(--surface); }
+.search-trigger .key { margin-inline-start: auto; font-family: var(--code-font); font-size: 9px; color: var(--muted-2); border: 0; background: transparent; padding: 0; }
+
+/* Book index at the side */
+.app-shell { grid-template-columns: var(--sidebar-width) minmax(0,1fr); min-height: calc(100vh - var(--topbar-height)); }
+.sidebar {
+  width: var(--sidebar-width); top: var(--topbar-height);
+  height: calc(100vh - var(--topbar-height));
+  padding: 34px 22px 22px;
+  gap: 24px;
+  background: rgba(247,243,234,.5);
+  border-inline-end: 1px dashed rgba(170,151,121,.46);
+  box-shadow: none;
+}
+[data-theme="dark"] .sidebar { background: rgba(33,32,28,.32); }
+.book-card {
+  position: relative; padding: 2px 8px 19px;
+  border-bottom: 1px dashed var(--line);
+}
+.book-card::after {
+  content: "✳"; position: absolute; inset-inline-end: 7px; top: 0;
+  color: var(--accent); font-size: 17px; opacity: .8; transform: rotate(-12deg);
+}
+.book-kicker {
+  margin-bottom: 9px; color: var(--accent-strong);
+  font-family: "Caveat", "IBM Plex Sans Arabic", cursive;
+  font-size: 17px; font-weight: 600; letter-spacing: 0;
+}
+.book-title {
+  max-width: 210px; font-family: "Noto Naskh Arabic", "Amiri", serif;
+  font-size: 20px; font-weight: 700; line-height: 1.55; letter-spacing: -.03em;
+}
+.book-subtitle { margin-top: 6px; color: var(--muted); font-size: 11px; line-height: 1.9; }
+.book-meta { gap: 7px 11px; margin-top: 13px; color: var(--muted-2); font-size: 10px; }
+.progress-card { padding: 0 8px; border: 0; border-radius: 0; background: transparent; }
+.progress-head { color: var(--muted); font-size: 10px; }
+.progress-value { color: var(--accent-strong); font-family: "IBM Plex Mono", monospace; font-size: 10px; }
+.progress-track { height: 3px; margin-top: 10px; border-radius: 99px; background: var(--surface-3); }
+.progress-fill { background: var(--accent); border-radius: 99px; }
+.side-heading {
+  margin-bottom: 8px; padding: 0 8px; color: var(--muted-2);
+  font-family: "Caveat", "IBM Plex Sans Arabic", cursive;
+  font-size: 17px; font-weight: 600; letter-spacing: 0;
+}
+.side-heading .count { font-family: "IBM Plex Mono", monospace; font-size: 9px; }
+.nav-tree { gap: 3px; }
+.tree-row {
+  position: relative; min-height: 35px; gap: 7px; padding: 0 9px;
+  border-radius: 5px; color: var(--muted); font-size: 11px;
+  transition: background .15s ease, color .15s ease;
+}
+.tree-row:hover { background: rgba(255,255,255,.48); color: var(--text); }
+[data-theme="dark"] .tree-row:hover { background: rgba(255,255,255,.045); }
+.tree-row.selected {
+  color: var(--accent-strong); background: var(--accent-soft);
+  box-shadow: inset -2px 0 0 var(--accent); font-weight: 700;
+}
+.tree-row .tree-caret { color: var(--muted-2); }
+.tree-row .tree-file-icon { color: #b69a7c; }
+.tree-row .tree-file-icon .icon { width: 13px; height: 13px; }
+.tree-num { font-family: var(--code-font); font-size: 9px; color: var(--muted-2); }
+.tree-children { margin-inline-start: 10px; padding-inline-start: 8px; border-inline-start: 1px dotted #cfc2af; gap: 1px; }
+.side-bottom { padding: 14px 8px 0; border-top: 1px dashed var(--line); }
+.github-link { color: var(--muted); font-size: 10px; }
+.github-link .icon { width: 15px; height: 15px; }
+
+/* The reading sheet */
+.main-area { min-width: 0; grid-template-columns: minmax(0,1fr) var(--toc-width); }
+.reader-column { min-width: 0; padding: 38px clamp(22px,4vw,60px) 86px; }
+.reader-inner {
+  position: relative; isolation: isolate;
+  width: min(100%, calc(var(--reader-width) + 136px)); min-height: calc(100vh - 138px);
+  margin: 0 auto; padding: 59px clamp(36px,6.1vw,86px) 72px;
+  overflow: visible;
+  border: 1px solid #e8dfd0;
+  border-radius: 3px 7px 4px 5px;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(rgba(120,94,58,.045) .55px, transparent .75px),
+    linear-gradient(90deg, transparent 0, transparent 98.8%, rgba(157,133,98,.07) 99.1%, transparent 100%);
+  background-size: 8px 8px, 100% 100%;
+  box-shadow: 0 2px 2px rgba(72,54,31,.035), 0 14px 36px rgba(78,61,40,.09), 0 1px 0 rgba(255,255,255,.9) inset;
+}
+[data-theme="dark"] .reader-inner { border-color: #504a3d; background-image: radial-gradient(rgba(255,255,255,.025) .55px, transparent .75px); }
+.reader-inner::before {
+  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0;
+  inset-inline-start: 47px; width: 1px;
+  background: rgba(190,112,91,.18);
+}
+.reader-inner::after {
+  content: ""; position: absolute; top: -1px; inset-inline-end: 48px;
+  width: 25px; height: 55px;
+  background: var(--accent); opacity: .84;
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 79%,0 100%);
+  filter: drop-shadow(0 2px 1px rgba(71,44,31,.12));
+}
+.breadcrumbs { margin: 0 0 25px; gap: 7px; font-size: 10px; color: var(--muted-2); }
+.breadcrumbs .crumb-current { color: var(--accent-strong); }
+.breadcrumbs .icon { opacity: .5; }
+.article-toolbar {
+  min-height: 28px; margin-bottom: 25px; padding-bottom: 12px;
+  border-bottom: 1px dashed var(--line);
+}
+.article-kind {
+  display: inline-flex; align-items: center; padding: 0;
+  color: var(--accent-strong); background: transparent; border-radius: 0;
+  font-family: "Caveat", "IBM Plex Sans Arabic", cursive;
+  font-size: 16px; font-weight: 600;
+}
+.article-tools { gap: 3px; }
+.article-tools .icon-btn { width: 29px; height: 29px; }
+.article-tools .icon-btn.active { background: var(--accent-soft); }
+.article-meta-line { margin-bottom: 20px; color: var(--muted-2); font-size: 10px; }
+.markdown-body {
+  color: var(--text); font-family: var(--reading-font);
+  font-size: var(--reader-size); line-height: var(--reader-leading);
+  letter-spacing: -.012em; overflow-wrap: anywhere;
+}
+.markdown-body[dir="ltr"] { font-family: var(--reading-font-ltr), Georgia, serif; }
+.markdown-body h1,.markdown-body h2,.markdown-body h3,.markdown-body h4,.markdown-body h5,.markdown-body h6 {
+  color: var(--text); font-family: "Noto Naskh Arabic", "IBM Plex Sans Arabic", serif;
+  font-weight: 700; letter-spacing: -.035em; line-height: 1.65; scroll-margin-top: 90px;
+}
+.markdown-body h1 {
+  position: relative; margin: 0 0 33px;
+  padding-bottom: 21px; font-size: clamp(30px,3.8vw,42px); line-height: 1.55;
+}
+.markdown-body h1::after {
+  content: ""; position: absolute; bottom: 0; inset-inline-start: 0;
+  width: 54px; height: 3px; border-radius: 9px; background: var(--accent);
+  transform: rotate(-1.5deg);
+}
+.markdown-body h2 {
+  margin: 2.35em 0 .72em; padding: 0 0 9px;
+  border-bottom: 1px dashed var(--line); font-size: 26px;
+}
+.markdown-body h3 { margin: 1.85em 0 .58em; font-size: 21px; }
+.markdown-body h4 { margin: 1.55em 0 .5em; font-size: 18px; }
+.markdown-body h5,.markdown-body h6 { font-size: 16px; }
+.markdown-body p { margin: 0 0 1.48em; }
+.markdown-body a {
+  color: var(--accent-strong); text-decoration: underline;
+  text-decoration-color: rgba(182,101,80,.35); text-underline-offset: 4px;
+}
+.markdown-body a:hover { text-decoration-color: currentColor; }
+.markdown-body strong { color: color-mix(in srgb,var(--text) 88%,var(--accent)); font-weight: 750; }
+.markdown-body blockquote {
+  position: relative; margin: 1.9em 0; padding: 13px 20px 13px 17px;
+  border: 0; border-inline-start: 2px solid var(--accent);
+  border-radius: 0 5px 5px 0; background: var(--surface-2); color: var(--muted);
+}
+.markdown-body blockquote::before {
+  content: "“"; position: absolute; top: -13px; inset-inline-end: 12px;
+  color: var(--accent); opacity: .48; font: 38px/1 "Lora",serif;
+}
+.markdown-body blockquote p:last-child { margin-bottom: 0; }
+.markdown-body ul,.markdown-body ol { padding-inline-start: 1.55em; margin: 0 0 1.45em; }
+.markdown-body li { margin: .38em 0; padding-inline-start: .22em; }
+.markdown-body li::marker { color: var(--accent); }
+.markdown-body input[type="checkbox"] { accent-color: var(--accent); margin-inline-end: 7px; }
+.markdown-body code {
+  direction: ltr; unicode-bidi: isolate; font-family: var(--code-font);
+  font-size: .76em; border: 1px solid var(--line); border-radius: 4px;
+  background: var(--surface-2); color: var(--accent-strong); padding: .12em .4em;
+}
+.markdown-body pre {
+  direction: ltr; text-align: left; overflow-x: auto;
+  margin: 1.65em 0; padding: 18px 20px;
+  border: 1px solid rgba(255,255,255,.07); border-radius: 7px;
+  background: #302f29; color: #f4eddd;
+  font: 12.5px/1.8 var(--code-font); tab-size: 2;
+}
+.markdown-body pre code { border: 0; background: transparent; color: inherit; padding: 0; font-size: inherit; }
+.markdown-body table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; margin: 1.6em 0; font-size: .82em; line-height: 1.8; }
+.markdown-body th,.markdown-body td { min-width: 105px; padding: 9px 12px; border: 1px solid var(--line); text-align: start; }
+.markdown-body th { background: var(--surface-2); font-weight: 700; }
+.markdown-body hr { height: 1px; border: 0; margin: 2.8em auto; width: 36%; background: repeating-linear-gradient(90deg,var(--line) 0 4px,transparent 4px 8px); }
+.markdown-body img { display: block; max-width: 100%; height: auto; margin: 1.7em auto; border-radius: 3px; box-shadow: 0 5px 18px rgba(61,49,32,.12); }
+.markdown-body figure { margin: 1.8em 0; }
+.markdown-body figcaption { margin-top: -1em; color: var(--muted); text-align: center; font-size: .72em; }
+.markdown-body sup,.markdown-body sub { line-height: 0; }
+.markdown-body .task-item { list-style: none; margin-inline-start: -1.3em; }
+.markdown-body .footnote-ref { font-size: .7em; }
+
+/* Quiet chapter turns */
+.article-footer { margin-top: 55px; padding-top: 18px; border-top: 1px dashed var(--line); }
+.chapter-navigation { gap: 22px; }
+.chapter-nav-card {
+  min-width: 0; min-height: 60px; padding: 9px 2px;
+  border: 0; border-radius: 0; background: transparent; text-align: start;
+}
+.chapter-nav-card:hover:not(:disabled) { transform: none; box-shadow: none; border-color: transparent; color: var(--accent-strong); }
+.chapter-nav-card:disabled { opacity: .32; }
+.chapter-nav-card .nav-overline { margin-bottom: 4px; color: var(--muted-2); font-family: "Caveat",sans-serif; font-size: 16px; }
+.chapter-nav-card .nav-title { font-size: 12px; font-weight: 650; }
+.chapter-nav-card.next { text-align: end; }
+.copyright-line { margin-top: 25px; color: var(--muted-2); font-size: 9px; }
+
+/* Margin-note table of contents */
+.toc-panel {
+  top: var(--topbar-height); height: calc(100vh - var(--topbar-height));
+  padding: 54px 15px 20px; border: 0; overflow-y: auto;
+}
+.toc-title { margin-bottom: 15px; color: var(--muted-2); font-family: "Caveat",sans-serif; font-size: 17px; font-weight: 600; }
+.toc-list { gap: 3px; border-inline-start: 1px dotted #cfc2af; }
+.toc-link { padding: 6px 10px; border-radius: 0; font-size: 10px; border-inline-start-width: 2px; }
+.toc-link:hover { background: transparent; color: var(--accent-strong); }
+.toc-link.active { color: var(--accent-strong); border-inline-start-color: var(--accent); font-weight: 700; }
+.toc-link.level-3 { padding-inline-start: 20px; font-size: 9px; }
+.toc-empty { color: var(--muted-2); font-size: 10px; }
+
+/* Paper-like overlays and controls */
+.mobile-scrim { background: rgba(47,39,29,.28); backdrop-filter: blur(2px); }
+.reader-status {
+  bottom: 19px; padding: 9px 14px; border: 1px solid var(--line);
+  border-radius: 3px; background: var(--paper); color: var(--text);
+  box-shadow: var(--shadow); font-size: 10px;
+}
+.overlay { background: rgba(48,40,30,.38); backdrop-filter: blur(5px); }
+.dialog {
+  border: 1px solid #e4d9c8; border-radius: 5px;
+  background: var(--paper); box-shadow: 0 24px 80px rgba(40,31,20,.23);
+}
+.dialog-head,.settings-head { padding: 17px 20px; border-bottom: 1px dashed var(--line); }
+.dialog-head .icon { color: var(--accent); }
+.dialog-input { color: var(--text); font-size: 13px; }
+.dialog-body { padding: 10px; }
+.dialog-hint { padding: 20px; color: var(--muted); font-size: 11px; }
+.search-result { padding: 12px 11px; border-radius: 3px; border-bottom: 1px solid var(--line); }
+.search-result:hover { background: var(--surface-2); }
+.result-icon { color: var(--accent); }
+.result-title { color: var(--text); font-size: 12px; }
+.result-path,.result-snippet { color: var(--muted); font-size: 10px; }
+.result-snippet mark { background: #f2d9a8; color: #4a3a24; }
+.settings-dialog { width: min(100%, 470px); }
+.settings-head { padding: 18px 20px; }
+.settings-title { font-family: "Noto Naskh Arabic",serif; font-size: 17px; font-weight: 700; }
+.settings-body { padding: 19px 21px 22px; gap: 18px; }
+.setting-row { gap: 12px; }
+.setting-label { color: var(--muted); font-size: 11px; }
+.setting-value { color: var(--accent-strong); font-family: var(--code-font); font-size: 10px; }
+.setting-select {
+  border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px;
+  background: var(--surface); color: var(--text); font-size: 11px;
+}
+.setting-row input[type="range"] { accent-color: var(--accent); }
+.segmented { padding: 3px; border-radius: 5px; background: var(--surface-2); }
+.segment { padding: 8px 5px; border-radius: 3px; color: var(--muted); font-size: 10px; }
+.segment.selected { background: var(--paper); color: var(--accent-strong); box-shadow: 0 1px 3px rgba(65,49,29,.1); }
+.settings-advanced { padding-top: 13px; border-top: 1px dashed var(--line); }
+.settings-advanced summary { color: var(--muted); font-size: 11px; }
+.settings-advanced summary::after { color: var(--accent); }
+.settings-note { color: var(--muted-2); font-size: 9px; line-height: 1.9; }
+.state-title { font-family: "Noto Naskh Arabic",serif; font-size: 20px; }
+.state-description { color: var(--muted); font-size: 11px; }
+.state-action { border: 1px dashed var(--line); border-radius: 4px; background: var(--surface); color: var(--accent-strong); }
+.spinner { border-color: var(--surface-3); border-top-color: var(--accent); }
+
+/* Mobile: the sheet becomes the whole reading surface */
+@media (max-width: 1390px) {
+  .main-area { grid-template-columns: minmax(0,1fr); }
+  .toc-panel { display: none; }
+}
+@media (max-width: 1050px) {
+  :root { --sidebar-width: 238px; }
+  .reader-column { padding-inline: 25px; }
+  .reader-inner { padding-inline: 62px; }
+}
+@media (max-width: 760px) {
+  :root { --topbar-height: 56px; --sidebar-width: min(86vw,310px); --reader-size: 18px; }
+  body { background-size: auto, 8px 8px, auto; }
+  .topbar { padding-inline: 11px; gap: 5px; }
+  .brand { gap: 8px; }
+  .brand-mark { width: 30px; height: 30px; }
+  .brand-name { font-size: 12px; }
+  .brand-sub { display: none; }
+  .search-trigger { min-width: 34px; width: 34px; height: 34px; padding: 0; border: 0; background: transparent; justify-content: center; }
+  .search-trigger .search-label,.search-trigger .key { display: none; }
+  .top-actions { gap: 0; }
+  .top-actions .icon-btn { width: 31px; height: 31px; }
+  .app-shell { display: block; }
+  .sidebar {
+    position: fixed; z-index: 35; inset-block: var(--topbar-height) 0; inset-inline-start: 0;
+    top: var(--topbar-height); height: calc(100dvh - var(--topbar-height));
+    padding: 25px 19px 18px; background: var(--surface); box-shadow: 14px 0 40px rgba(49,39,27,.13);
+    border: 0; border-inline-end: 1px solid var(--line); transform: translateX(110%);
+  }
+  [dir="rtl"] .sidebar { transform: translateX(110%); }
+  .sidebar.mobile-open { transform: translateX(0); }
+  .mobile-scrim.show { display: block; }
+  .reader-column { padding: 13px 10px 92px; }
+  .reader-inner {
+    min-height: calc(100vh - 78px); width: 100%; padding: 42px 25px 53px;
+    border-radius: 3px; box-shadow: 0 5px 20px rgba(65,49,29,.07);
+  }
+  .reader-inner::before { inset-inline-start: 17px; opacity: .6; }
+  .reader-inner::after { inset-inline-end: 24px; width: 19px; height: 43px; }
+  .breadcrumbs { margin-bottom: 21px; font-size: 9px; }
+  .article-toolbar { margin-bottom: 20px; }
+  .article-kind { font-size: 14px; }
+  .markdown-body h1 { font-size: 29px; margin-bottom: 25px; }
+  .markdown-body h2 { font-size: 22px; }
+  .markdown-body h3 { font-size: 19px; }
+  .chapter-navigation { gap: 14px; }
+  .chapter-nav-card { min-height: 55px; padding: 8px 0; }
+  .mobile-bottom {
+    padding: 7px 12px calc(7px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line); background: rgba(251,248,240,.94); backdrop-filter: blur(12px);
+  }
+  [data-theme="dark"] .mobile-bottom { background: rgba(44,42,37,.94); }
+  .mobile-bottom button { color: var(--muted); font-size: 9px; }
+  .mobile-bottom button:active { color: var(--accent-strong); }
+  .mobile-bottom button .icon { width: 18px; height: 18px; }
+  .reader-status { bottom: 70px; }
+  .overlay { padding: 7vh 12px 18px; }
+  .dialog { max-height: 82vh; }
+}
+@media (max-width: 390px) {
+  .reader-column { padding-inline: 6px; }
+  .reader-inner { padding-inline: 22px; }
+  .article-kind { display: none; }
+  .chapter-navigation { grid-template-columns: 1fr 1fr; }
+}
+@media print {
+  body { background: white !important; }
+  .reader-column { padding: 0 !important; }
+  .reader-inner { width: 100% !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; background: white !important; }
+  .reader-inner::before,.reader-inner::after { display: none !important; }
+  .markdown-body { color: black !important; }
+}
 
   </style>
 </head>
-<body data-theme="light">
+<body data-theme="sepia">
   <header class="topbar">
     <button class="icon-btn" id="menuButton" aria-label="باز کردن فهرست" title="فهرست فصل‌ها"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <a class="brand" href="#" id="brandHome" aria-label="صفحهٔ اصلی کتاب">
@@ -586,14 +876,14 @@
       <div class="settings-head"><span class="settings-title">تنظیمات مطالعه</span><button class="icon-btn" data-close="settingsOverlay" aria-label="بستن"><svg class="icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <div class="settings-body">
         <div class="setting-row"><div class="setting-label"><span>حالت نمایش</span></div><div class="segmented" id="themeSegments"><button class="segment selected" data-theme-choice="light">روشن</button><button class="segment" data-theme-choice="sepia">کاغذی</button><button class="segment" data-theme-choice="dark">تیره</button></div></div>
-        <div class="setting-row"><label class="setting-label" for="fontSelect"><span>فونت متن</span></label><select class="setting-select" id="fontSelect"><option value="ibm">IBM Plex Sans · پیش‌فرض</option><option value="noto">Noto Sans Arabic</option><option value="naskh">Noto Naskh Arabic</option><option value="amiri">Amiri · کتابی</option><option value="inter">Inter</option><option value="book">Naskh + IBM Plex Serif</option><option value="system">فونت سیستم</option></select></div>
+        <div class="setting-row"><label class="setting-label" for="fontSelect"><span>فونت متن</span></label><select class="setting-select" id="fontSelect"><option value="ibm">IBM Plex Sans Arabic</option><option value="vazir">Vazirmatn</option><option value="noto">Noto Sans Arabic</option><option value="naskh">Noto Naskh Arabic</option><option value="amiri">Amiri · ادبی</option><option value="lora">Naskh + Lora</option><option value="inter">Inter</option><option value="book">Naskh + IBM Plex Serif</option><option value="system">فونت سیستم</option></select></div>
         <div class="setting-row"><label class="setting-label" for="fontSizeRange"><span>اندازهٔ متن</span><span class="setting-value" id="fontSizeValue">۱۹ پیکسل</span></label><input id="fontSizeRange" type="range" min="15" max="27" value="19"></div>
         <details class="settings-advanced"><summary>تنظیمات بیشتر</summary>
           <div class="setting-row"><label class="setting-label" for="lineHeightRange"><span>فاصلهٔ خطوط</span><span class="setting-value" id="lineHeightValue">۱٫۹۵</span></label><input id="lineHeightRange" type="range" min="1.5" max="2.3" step="0.05" value="1.95"></div>
           <div class="setting-row"><label class="setting-label" for="widthSelect"><span>عرض ستون مطالعه</span></label><select class="setting-select" id="widthSelect"><option value="680px">جمع‌وجور</option><option value="710px" selected>استاندارد</option><option value="900px">باز</option></select></div>
           <div class="setting-row"><label class="setting-label" for="directionSelect"><span>جهت متن کتاب</span></label><select class="setting-select" id="directionSelect"><option value="auto">تشخیص خودکار</option><option value="rtl">راست‌به‌چپ</option><option value="ltr">چپ‌به‌راست</option></select></div>
         </details>
-        <div class="settings-note">فونت‌ها همراه پروژه بارگذاری می‌شوند؛ برای نمایش صحیح فارسی، IBM Plex از فونت فارسی مکمل استفاده می‌کند. تنظیمات در همین مرورگر ذخیره می‌شوند.</div>
+        <div class="settings-note">فونت‌ها از Google Fonts دریافت می‌شوند؛ برای بارگذاری آن‌ها اتصال اینترنت لازم است. تنظیمات در همین مرورگر ذخیره می‌شوند.</div>
       </div>
     </div>
   </div>
@@ -618,7 +908,7 @@
     };
     const state = {
       config: {...DEFAULT_CONFIG}, repo: null, branch: null, files: [], flatFiles: [], current: null,
-      tree: null, cache: new Map(), settings: {theme:'light', fontSize:19, lineHeight:1.95, width:'710px', font:'ibm', direction:'auto'},
+      tree: null, cache: new Map(), settings: {theme:'sepia', fontSize:19, lineHeight:1.95, width:'710px', font:'ibm', direction:'auto'},
       bookmarks: [], lastRead: null, readingProgress: {}, scrollSaveTimer: null, scrollObserver: null,
       searchTimer: null, isLoading: false, expanded: new Set(), currentMeta: {}
     };
@@ -1128,13 +1418,15 @@
       document.documentElement.style.setProperty('--reader-leading', s.lineHeight);
       document.documentElement.style.setProperty('--reader-width', s.width);
       const fonts = {
-        ibm: ['"IBM Plex Sans", "Noto Sans Arabic", Tahoma, sans-serif', '"IBM Plex Sans", Arial, sans-serif'],
-        noto: ['"Noto Sans Arabic", "IBM Plex Sans", sans-serif', '"IBM Plex Sans", Arial, sans-serif'],
-        naskh: ['"Noto Naskh Arabic", "IBM Plex Serif", serif', '"IBM Plex Serif", Georgia, serif'],
-        amiri: ['"Amiri", "Noto Naskh Arabic", serif', '"IBM Plex Serif", Georgia, serif'],
-        inter: ['"Inter", "Noto Sans Arabic", sans-serif', '"Inter", Arial, sans-serif'],
-        book: ['"Noto Naskh Arabic", "IBM Plex Serif", serif', '"IBM Plex Serif", Georgia, serif'],
-        system: ['system-ui, "Noto Sans Arabic", sans-serif', 'system-ui, sans-serif']
+        ibm: ['"IBM Plex Sans Arabic", "IBM Plex Sans", "Vazirmatn", sans-serif', '"IBM Plex Sans", "Lora", Georgia, serif'],
+        vazir: ['"Vazirmatn", "IBM Plex Sans Arabic", sans-serif', '"Lora", "IBM Plex Serif", Georgia, serif'],
+        noto: ['"Noto Sans Arabic", "IBM Plex Sans", sans-serif', '"IBM Plex Sans", "Lora", Georgia, serif'],
+        naskh: ['"Noto Naskh Arabic", "IBM Plex Serif", serif', '"IBM Plex Serif", "Lora", Georgia, serif'],
+        amiri: ['"Amiri", "Noto Naskh Arabic", serif', '"Lora", "IBM Plex Serif", Georgia, serif'],
+        lora: ['"Noto Naskh Arabic", "Lora", serif', '"Lora", "IBM Plex Serif", Georgia, serif'],
+        inter: ['"Inter", "IBM Plex Sans Arabic", "Vazirmatn", sans-serif', '"Inter", "IBM Plex Serif", Georgia, serif'],
+        book: ['"Noto Naskh Arabic", "IBM Plex Serif", serif', '"IBM Plex Serif", "Lora", Georgia, serif'],
+        system: ['system-ui, "Vazirmatn", sans-serif', 'system-ui, Georgia, serif']
       };
       if (!Object.prototype.hasOwnProperty.call(fonts, s.font)) s.font = 'ibm';
       const fontPair = fonts[s.font];
@@ -1148,7 +1440,7 @@
         $('#widthSelect').value = s.width; $('#fontSelect').value = s.font; $('#directionSelect').value = s.direction;
       }
       if (state.current) setArticleDirection();
-      const meta = $('meta[name="theme-color"]'); if (meta) meta.content = s.theme==='dark'?'#171a18':s.theme==='sepia'?'#f2ecdf':'#f7f6f2';
+      const meta = $('meta[name="theme-color"]'); if (meta) meta.content = s.theme==='dark'?'#24231f':s.theme==='sepia'?'#eee8dc':'#f2efe8';
     }
     function setTheme(theme) { state.settings.theme = theme; applySettings(); persist(); }
     function getSearchCorpus() { return state.flatFiles.slice(); }
