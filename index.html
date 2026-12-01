@@ -7,9 +7,26 @@
   <meta name="description" content="یک محیط مطالعهٔ مینیمال برای کتاب‌های Markdown روی GitHub Pages">
   <title>کتاب‌خوان | Markdown Reader</title>
   <style>
-    /* Optional local font: put Vazirmatn[wght].woff2 in assets/fonts and uncomment.
-    @font-face { font-family: Vazirmatn; src: url('./assets/fonts/Vazirmatn[wght].woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
-    */
+    /* All bundled fonts are served locally. Latin glyphs use IBM Plex / Inter;
+       Persian glyphs use the matching Arabic font fallback where needed. */
+    @font-face { font-family: "IBM Plex Sans"; src: url('./assets/fonts/ibm-plex/IBMPlexSans-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "IBM Plex Sans"; src: url('./assets/fonts/ibm-plex/IBMPlexSans-Bold.woff2') format('woff2'); font-weight: 700 900; font-display: swap; }
+    @font-face { font-family: "IBM Plex Mono"; src: url('./assets/fonts/ibm-plex/IBMPlexMono-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "IBM Plex Mono"; src: url('./assets/fonts/ibm-plex/IBMPlexMono-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+    @font-face { font-family: "IBM Plex Serif"; src: url('./assets/fonts/ibm-plex/IBMPlexSerif-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "IBM Plex Serif"; src: url('./assets/fonts/ibm-plex/IBMPlexSerif-SemiBold.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
+    @font-face { font-family: "Noto Sans Arabic"; src: url('./assets/fonts/noto/NotoSansArabic-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Noto Sans Arabic"; src: url('./assets/fonts/noto/NotoSansArabic-Medium.woff2') format('woff2'); font-weight: 500 600; font-display: swap; }
+    @font-face { font-family: "Noto Sans Arabic"; src: url('./assets/fonts/noto/NotoSansArabic-Bold.woff2') format('woff2'); font-weight: 700 900; font-display: swap; }
+    @font-face { font-family: "Noto Naskh Arabic"; src: url('./assets/fonts/noto/NotoNaskhArabic-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Noto Naskh Arabic"; src: url('./assets/fonts/noto/NotoNaskhArabic-Medium.woff2') format('woff2'); font-weight: 500 600; font-display: swap; }
+    @font-face { font-family: "Noto Naskh Arabic"; src: url('./assets/fonts/noto/NotoNaskhArabic-Bold.woff2') format('woff2'); font-weight: 700 900; font-display: swap; }
+    @font-face { font-family: "Amiri"; src: url('./assets/fonts/amiri/Amiri-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Amiri"; src: url('./assets/fonts/amiri/Amiri-Bold.woff2') format('woff2'); font-weight: 700 900; font-display: swap; }
+    @font-face { font-family: "Inter"; src: url('./assets/fonts/inter/Inter-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Inter"; src: url('./assets/fonts/inter/Inter-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+    @font-face { font-family: "Inter"; src: url('./assets/fonts/inter/Inter-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+    @font-face { font-family: "Inter"; src: url('./assets/fonts/inter/Inter-Bold.woff2') format('woff2'); font-weight: 700 900; font-display: swap; }
     :root {
       color-scheme: light;
       --bg: #f5f4f0;
@@ -301,6 +318,171 @@
       .markdown-body pre { white-space: pre-wrap; }
       a { color: black !important; text-decoration: none !important; }
     }
+
+    /* ── Quiet editorial redesign ───────────────────────────────────── */
+    :root {
+      color-scheme: light;
+      --bg: #f7f6f2;
+      --surface: #fcfbf8;
+      --surface-2: #f0eee8;
+      --surface-3: #e7e4dc;
+      --text: #232520;
+      --muted: #73766e;
+      --muted-2: #a0a198;
+      --line: #e8e5de;
+      --accent: #ad674f;
+      --accent-strong: #8d503d;
+      --accent-soft: #f3e9e3;
+      --danger: #b65b55;
+      --shadow: 0 16px 42px rgba(37,34,29,.10);
+      --reader-width: 710px;
+      --reader-size: 19px;
+      --reader-leading: 1.96;
+      --ui-font: "IBM Plex Sans", "Noto Sans Arabic", Tahoma, sans-serif;
+      --reading-font: "IBM Plex Sans", "Noto Sans Arabic", sans-serif;
+      --reading-font-ltr: "IBM Plex Serif", Georgia, serif;
+      --topbar-height: 58px;
+      --sidebar-width: 258px;
+      --toc-width: 164px;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #171a18; --surface: #1d211e; --surface-2: #252a26; --surface-3: #343a35;
+      --text: #e9e8e2; --muted: #a2a59c; --muted-2: #777e75; --line: #303630;
+      --accent: #d08b72; --accent-strong: #e1a18a; --accent-soft: #332720;
+      --shadow: 0 16px 42px rgba(0,0,0,.24);
+    }
+    [data-theme="sepia"] {
+      color-scheme: light;
+      --bg: #f2ecdf; --surface: #fbf6ed; --surface-2: #eee5d6; --surface-3: #e5d9c6;
+      --text: #42392f; --muted: #807363; --muted-2: #a0927f; --line: #e5dac9;
+      --accent: #916b4a; --accent-strong: #795637; --accent-soft: #eee3d2;
+      --shadow: 0 16px 42px rgba(69,51,29,.08);
+    }
+    body { font-family: var(--ui-font); letter-spacing: -.01em; }
+    .topbar {
+      height: var(--topbar-height); padding-inline: clamp(12px,2.2vw,28px); gap: 10px;
+      background: var(--surface); backdrop-filter: none; border-bottom-color: var(--line);
+    }
+    .brand { min-width: 0; gap: 9px; }
+    .brand-mark { width: 30px; height: 30px; border-radius: 8px; background: transparent; color: var(--accent-strong); }
+    .brand-mark .icon { width: 20px; height: 20px; }
+    .brand-name { font-family: "IBM Plex Sans", "Noto Sans Arabic", sans-serif; font-size: 12px; font-weight: 700; letter-spacing: -.15px; }
+    .brand-sub { font-size: 9px; color: var(--muted-2); }
+    .book-top-title { max-width: 34vw; color: var(--muted-2); font-size: 11px; }
+    .icon-btn { width: 33px; height: 33px; border-radius: 7px; color: var(--muted); }
+    .icon-btn:hover { border-color: transparent; background: var(--surface-2); }
+    .search-trigger {
+      min-width: 174px; height: 33px; border-radius: 7px; border-color: transparent;
+      background: var(--bg); font-size: 11px; padding-inline: 9px;
+    }
+    .search-trigger .key { border: 0; background: transparent; color: var(--muted-2); }
+    .app-shell { grid-template-columns: var(--sidebar-width) minmax(0,1fr); }
+    .sidebar {
+      width: var(--sidebar-width); padding: 28px 17px 18px; gap: 22px;
+      background: var(--surface); border-inline-end-color: var(--line); box-shadow: none;
+    }
+    .book-card { padding: 0 7px; }
+    .book-kicker { font-size: 9px; font-weight: 600; color: var(--accent-strong); letter-spacing: .9px; margin-bottom: 7px; }
+    .book-title { font-size: 16px; line-height: 1.55; font-weight: 650; letter-spacing: -.35px; }
+    .book-subtitle { font-size: 10px; line-height: 1.8; margin-top: 4px; }
+    .book-meta { gap: 6px 10px; margin-top: 10px; font-size: 9px; }
+    .progress-card { padding: 0 7px; border: 0; border-radius: 0; background: transparent; }
+    .progress-head { font-size: 9px; }
+    .progress-track { height: 2px; margin-top: 8px; background: var(--surface-3); }
+    .progress-fill { background: var(--accent); }
+    .side-heading { padding-inline: 7px; margin-bottom: 7px; color: var(--muted-2); font-size: 9px; font-weight: 650; letter-spacing: .45px; }
+    .tree-row { min-height: 32px; border-radius: 5px; padding-inline: 7px; font-size: 10.5px; gap: 5px; }
+    .tree-row.selected { background: transparent; color: var(--accent-strong); box-shadow: inset -2px 0 0 var(--accent); font-weight: 700; }
+    .tree-row:hover { background: var(--surface-2); }
+    .tree-num { font-size: 9px; }
+    .tree-children { margin-inline-start: 10px; padding-inline-start: 7px; }
+    .side-section { min-width: 0; }
+    .side-bottom { border-top-color: var(--line); padding-top: 11px; }
+    .side-bottom-text { display: none; }
+    .github-link { font-size: 9px; }
+    .main-area { grid-template-columns: minmax(0,1fr) var(--toc-width); }
+    .reader-column { padding: 38px clamp(22px,4.2vw,66px) 100px; }
+    .reader-inner { width: min(100%,var(--reader-width)); }
+    .breadcrumbs { gap: 6px; font-size: 9px; margin: 0 0 22px; color: var(--muted-2); }
+    .article-toolbar { margin-bottom: 13px; }
+    .article-kind { display: none; }
+    .article-tools { gap: 1px; }
+    .article-tools .icon-btn { width: 30px; height: 30px; }
+    .article-meta-line { margin-bottom: 18px; font-size: 9px; }
+    .markdown-body { font-family: var(--reading-font); font-size: var(--reader-size); line-height: var(--reader-leading); letter-spacing: -.015em; }
+    .markdown-body h1,.markdown-body h2,.markdown-body h3,.markdown-body h4 { font-family: var(--reading-font); letter-spacing: -.035em; font-weight: 700; }
+    .markdown-body h1 { font-size: clamp(30px,3.3vw,39px); line-height: 1.5; margin: 0 0 29px; font-weight: 750; }
+    .markdown-body h2 { font-size: 24px; line-height: 1.6; margin: 2.45em 0 .75em; padding: 0; border: 0; }
+    .markdown-body h3 { font-size: 19px; line-height: 1.7; margin: 1.8em 0 .55em; }
+    .markdown-body h4 { font-size: 16px; margin: 1.5em 0 .5em; }
+    .markdown-body p { margin-bottom: 1.45em; }
+    .markdown-body a { text-decoration-thickness: 1px; text-underline-offset: 4px; }
+    .markdown-body blockquote { margin: 1.8em 0; padding: 4px 18px; border-inline-start: 2px solid var(--accent); border-radius: 0; background: transparent; color: var(--muted); }
+    .markdown-body code { font-family: "IBM Plex Mono", monospace; font-size: .76em; border: 0; border-radius: 4px; background: var(--surface-2); padding: .18em .42em; }
+    .markdown-body pre { font-family: "IBM Plex Mono", monospace; border-radius: 8px; padding: 18px 20px; font-size: 12px; box-shadow: none; }
+    .markdown-body pre code { font-family: inherit; }
+    .markdown-body th,.markdown-body td { border-color: var(--line); }
+    .markdown-body th { background: var(--surface-2); }
+    .markdown-body hr { margin: 2.7em 0; background: var(--line); }
+    .markdown-body img { border-radius: 7px; }
+    .article-footer { margin-top: 48px; padding-top: 22px; }
+    .chapter-navigation { gap: 9px; }
+    .chapter-nav-card { min-height: 68px; border: 1px solid var(--line); border-radius: 7px; background: transparent; padding: 11px 13px; }
+    .chapter-nav-card:hover:not(:disabled) { box-shadow: none; transform: none; border-color: var(--accent); }
+    .chapter-nav-card .nav-overline { font-size: 9px; }
+    .chapter-nav-card .nav-title { font-size: 11px; }
+    .copyright-line { font-size: 9px; }
+    .toc-panel { padding: 38px 13px 20px; border-inline-start-color: var(--line); }
+    .toc-title { font-size: 9px; font-weight: 650; margin-bottom: 12px; }
+    .toc-list { gap: 2px; }
+    .toc-link { font-size: 9px; padding: 5px 9px; border-radius: 0; }
+    .toc-link.level-3 { font-size: 8.5px; }
+    .mobile-scrim { background: rgba(15,18,16,.22); backdrop-filter: blur(2px); }
+    .reader-status { border-radius: 6px; box-shadow: var(--shadow); font-size: 10px; }
+    .overlay { background: rgba(16,18,16,.28); backdrop-filter: blur(3px); }
+    .dialog { border-radius: 11px; border-color: var(--line); box-shadow: 0 20px 70px rgba(0,0,0,.16); }
+    .dialog-head,.settings-head { padding: 13px 16px; border-color: var(--line); }
+    .settings-title { font-size: 13px; font-weight: 700; }
+    .settings-body { padding: 16px; gap: 16px; }
+    .setting-label { font-size: 10px; }
+    .setting-select { border-color: var(--line); border-radius: 7px; padding: 10px 11px; font-size: 11px; }
+    .setting-row input[type="range"] { accent-color: var(--accent); }
+    .segmented { border-radius: 7px; padding: 2px; }
+    .segment { border-radius: 5px; font-size: 10px; padding: 7px 4px; }
+    .segment.selected { box-shadow: none; color: var(--accent-strong); }
+    .settings-note { font-size: 9px; }
+    .settings-advanced { border-top: 1px solid var(--line); padding-top: 11px; }
+    .settings-advanced summary { cursor: pointer; color: var(--muted); font-size: 10px; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    .settings-advanced summary::-webkit-details-marker { display:none; }
+    .settings-advanced summary::after { content: "+"; font-family: "IBM Plex Sans",sans-serif; font-size: 16px; color: var(--muted-2); }
+    .settings-advanced[open] summary::after { content: "−"; }
+    .settings-advanced .setting-row { margin-top: 15px; }
+    .mobile-bottom { border-top-color: var(--line); background: color-mix(in srgb,var(--surface) 96%,transparent); backdrop-filter: blur(12px); }
+    .mobile-bottom button { color: var(--muted); font-size: 9px; }
+    .mobile-bottom button:active { color: var(--accent-strong); }
+    @media (max-width: 1250px) { .main-area { grid-template-columns: minmax(0,1fr); } .toc-panel { display:none; } }
+    @media (max-width: 960px) { .sidebar { box-shadow: none; } }
+    @media (max-width: 760px) {
+      :root { --topbar-height: 54px; --sidebar-width: min(86vw,300px); --reader-size: 18px; }
+      .topbar { padding-inline: 10px; gap: 6px; }
+      .brand-mark { width: 27px; height: 27px; }
+      .brand-name { font-size: 11px; }
+      .search-trigger { min-width: 32px; width: 32px; height: 32px; background: transparent; }
+      .top-actions .icon-btn { width: 31px; height: 31px; }
+      .sidebar { padding: 22px 15px 16px; box-shadow: 12px 0 45px rgba(0,0,0,.10); }
+      .reader-column { padding: 25px 20px 96px; }
+      .breadcrumbs { margin-bottom: 17px; }
+      .markdown-body h1 { font-size: 29px; }
+      .markdown-body h2 { font-size: 21px; }
+      .markdown-body h3 { font-size: 18px; }
+      .chapter-nav-card { padding: 10px; }
+      .mobile-bottom { padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); }
+      .mobile-bottom button { padding: 3px 10px; }
+      .overlay { padding: 7vh 12px 18px; }
+    }
+    @media (max-width: 390px) { .reader-column { padding-inline: 15px; } .chapter-navigation { grid-template-columns: 1fr; } }
+
   </style>
 </head>
 <body data-theme="light">
@@ -308,7 +490,7 @@
     <button class="icon-btn" id="menuButton" aria-label="باز کردن فهرست" title="فهرست فصل‌ها"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <a class="brand" href="#" id="brandHome" aria-label="صفحهٔ اصلی کتاب">
       <span class="brand-mark"><svg class="icon" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h7"/></svg></span>
-      <span class="brand-copy"><span class="brand-name" id="appBrand">کتاب‌خوان</span><span class="brand-sub">یک فضای آرام برای مطالعه</span></span>
+      <span class="brand-copy"><span class="brand-name" id="appBrand">کتاب‌خوان</span><span class="brand-sub">فضایی خلوت برای خواندن</span></span>
     </a>
     <span class="book-top-title" id="topBookTitle"></span>
     <div class="topbar-spacer"></div>
@@ -403,13 +585,15 @@
     <div class="dialog settings-dialog">
       <div class="settings-head"><span class="settings-title">تنظیمات مطالعه</span><button class="icon-btn" data-close="settingsOverlay" aria-label="بستن"><svg class="icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <div class="settings-body">
-        <div class="setting-row"><div class="setting-label"><span>پوستهٔ مطالعه</span></div><div class="segmented" id="themeSegments"><button class="segment selected" data-theme-choice="light">روشن</button><button class="segment" data-theme-choice="sepia">کاغذی</button><button class="segment" data-theme-choice="dark">تیره</button></div></div>
-        <div class="setting-row"><label class="setting-label" for="fontSizeRange"><span>اندازهٔ نوشته</span><span class="setting-value" id="fontSizeValue">۱۹ پیکسل</span></label><input id="fontSizeRange" type="range" min="15" max="27" value="19"></div>
-        <div class="setting-row"><label class="setting-label" for="lineHeightRange"><span>فاصلهٔ خطوط</span><span class="setting-value" id="lineHeightValue">۱٫۹۵</span></label><input id="lineHeightRange" type="range" min="1.5" max="2.3" step="0.05" value="1.95"></div>
-        <div class="setting-row"><label class="setting-label" for="widthSelect"><span>عرض ستون مطالعه</span></label><select class="setting-select" id="widthSelect"><option value="680px">جمع‌وجور</option><option value="760px" selected>استاندارد</option><option value="900px">باز</option></select></div>
-        <div class="setting-row"><label class="setting-label" for="fontSelect"><span>قلم متن</span></label><select class="setting-select" id="fontSelect"><option value="fa">فارسی خوانا (پیش‌فرض)</option><option value="serif">سریف / کتابی</option><option value="sans">بدون سریف</option><option value="system">فونت سیستم</option></select></div>
-        <div class="setting-row"><label class="setting-label" for="directionSelect"><span>جهت متن کتاب</span></label><select class="setting-select" id="directionSelect"><option value="auto">تشخیص خودکار</option><option value="rtl">راست‌به‌چپ</option><option value="ltr">چپ‌به‌راست</option></select></div>
-        <div class="settings-note">تنظیمات در همین مرورگر ذخیره می‌شوند. اگر فونت محلی اضافه کنی، می‌توانی نام آن را در فایل index.html جایگزین فونت پیش‌فرض کنی.</div>
+        <div class="setting-row"><div class="setting-label"><span>حالت نمایش</span></div><div class="segmented" id="themeSegments"><button class="segment selected" data-theme-choice="light">روشن</button><button class="segment" data-theme-choice="sepia">کاغذی</button><button class="segment" data-theme-choice="dark">تیره</button></div></div>
+        <div class="setting-row"><label class="setting-label" for="fontSelect"><span>فونت متن</span></label><select class="setting-select" id="fontSelect"><option value="ibm">IBM Plex Sans · پیش‌فرض</option><option value="noto">Noto Sans Arabic</option><option value="naskh">Noto Naskh Arabic</option><option value="amiri">Amiri · کتابی</option><option value="inter">Inter</option><option value="book">Naskh + IBM Plex Serif</option><option value="system">فونت سیستم</option></select></div>
+        <div class="setting-row"><label class="setting-label" for="fontSizeRange"><span>اندازهٔ متن</span><span class="setting-value" id="fontSizeValue">۱۹ پیکسل</span></label><input id="fontSizeRange" type="range" min="15" max="27" value="19"></div>
+        <details class="settings-advanced"><summary>تنظیمات بیشتر</summary>
+          <div class="setting-row"><label class="setting-label" for="lineHeightRange"><span>فاصلهٔ خطوط</span><span class="setting-value" id="lineHeightValue">۱٫۹۵</span></label><input id="lineHeightRange" type="range" min="1.5" max="2.3" step="0.05" value="1.95"></div>
+          <div class="setting-row"><label class="setting-label" for="widthSelect"><span>عرض ستون مطالعه</span></label><select class="setting-select" id="widthSelect"><option value="680px">جمع‌وجور</option><option value="710px" selected>استاندارد</option><option value="900px">باز</option></select></div>
+          <div class="setting-row"><label class="setting-label" for="directionSelect"><span>جهت متن کتاب</span></label><select class="setting-select" id="directionSelect"><option value="auto">تشخیص خودکار</option><option value="rtl">راست‌به‌چپ</option><option value="ltr">چپ‌به‌راست</option></select></div>
+        </details>
+        <div class="settings-note">فونت‌ها همراه پروژه بارگذاری می‌شوند؛ برای نمایش صحیح فارسی، IBM Plex از فونت فارسی مکمل استفاده می‌کند. تنظیمات در همین مرورگر ذخیره می‌شوند.</div>
       </div>
     </div>
   </div>
@@ -434,7 +618,7 @@
     };
     const state = {
       config: {...DEFAULT_CONFIG}, repo: null, branch: null, files: [], flatFiles: [], current: null,
-      tree: null, cache: new Map(), settings: {theme:'light', fontSize:19, lineHeight:1.95, width:'760px', font:'fa', direction:'auto'},
+      tree: null, cache: new Map(), settings: {theme:'light', fontSize:19, lineHeight:1.95, width:'710px', font:'ibm', direction:'auto'},
       bookmarks: [], lastRead: null, readingProgress: {}, scrollSaveTimer: null, scrollObserver: null,
       searchTimer: null, isLoading: false, expanded: new Set(), currentMeta: {}
     };
@@ -938,17 +1122,22 @@
     function toggleMobileSidebar() { $('#sidebar').classList.toggle('mobile-open'); $('#mobileScrim').classList.toggle('show'); }
     function applySettings(updateControls = true) {
       const s = state.settings;
+      if (!['680px','710px','900px'].includes(s.width)) s.width = '710px';
       document.body.dataset.theme = s.theme;
       document.documentElement.style.setProperty('--reader-size', `${s.fontSize}px`);
       document.documentElement.style.setProperty('--reader-leading', s.lineHeight);
       document.documentElement.style.setProperty('--reader-width', s.width);
       const fonts = {
-        fa: ['"Vazirmatn", "Noto Sans Arabic", Tahoma, Arial, sans-serif', '"Iowan Old Style", "Palatino Linotype", Georgia, serif'],
-        serif: ['"Noto Naskh Arabic", Georgia, serif', '"Iowan Old Style", "Palatino Linotype", Georgia, serif'],
-        sans: ['"Noto Sans Arabic", Arial, sans-serif', '"Noto Sans", Arial, sans-serif'],
-        system: ['system-ui, sans-serif', 'system-ui, sans-serif']
+        ibm: ['"IBM Plex Sans", "Noto Sans Arabic", Tahoma, sans-serif', '"IBM Plex Sans", Arial, sans-serif'],
+        noto: ['"Noto Sans Arabic", "IBM Plex Sans", sans-serif', '"IBM Plex Sans", Arial, sans-serif'],
+        naskh: ['"Noto Naskh Arabic", "IBM Plex Serif", serif', '"IBM Plex Serif", Georgia, serif'],
+        amiri: ['"Amiri", "Noto Naskh Arabic", serif', '"IBM Plex Serif", Georgia, serif'],
+        inter: ['"Inter", "Noto Sans Arabic", sans-serif', '"Inter", Arial, sans-serif'],
+        book: ['"Noto Naskh Arabic", "IBM Plex Serif", serif', '"IBM Plex Serif", Georgia, serif'],
+        system: ['system-ui, "Noto Sans Arabic", sans-serif', 'system-ui, sans-serif']
       };
-      const fontPair = fonts[s.font] || fonts.fa;
+      if (!Object.prototype.hasOwnProperty.call(fonts, s.font)) s.font = 'ibm';
+      const fontPair = fonts[s.font];
       document.documentElement.style.setProperty('--reading-font', fontPair[0]);
       document.documentElement.style.setProperty('--reading-font-ltr', fontPair[1]);
       $$('[data-theme-choice]').forEach(button=>button.classList.toggle('selected',button.dataset.themeChoice===s.theme));
@@ -959,7 +1148,7 @@
         $('#widthSelect').value = s.width; $('#fontSelect').value = s.font; $('#directionSelect').value = s.direction;
       }
       if (state.current) setArticleDirection();
-      const meta = $('meta[name="theme-color"]'); if (meta) meta.content = s.theme==='dark'?'#171a18':s.theme==='sepia'?'#f1e9da':'#f6f5f1';
+      const meta = $('meta[name="theme-color"]'); if (meta) meta.content = s.theme==='dark'?'#171a18':s.theme==='sepia'?'#f2ecdf':'#f7f6f2';
     }
     function setTheme(theme) { state.settings.theme = theme; applySettings(); persist(); }
     function getSearchCorpus() { return state.flatFiles.slice(); }
