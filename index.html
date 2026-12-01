@@ -1,0 +1,1083 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f5f1">
+  <meta name="description" content="یک محیط مطالعهٔ مینیمال برای کتاب‌های Markdown روی GitHub Pages">
+  <title>کتاب‌خوان | Markdown Reader</title>
+  <style>
+    /* Optional local font: put Vazirmatn[wght].woff2 in assets/fonts and uncomment.
+    @font-face { font-family: Vazirmatn; src: url('./assets/fonts/Vazirmatn[wght].woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+    */
+    :root {
+      color-scheme: light;
+      --bg: #f5f4f0;
+      --surface: #fffefa;
+      --surface-2: #f0efe9;
+      --surface-3: #e9e7df;
+      --text: #252923;
+      --muted: #777b72;
+      --muted-2: #9a9d94;
+      --line: #e8e6de;
+      --accent: #527d70;
+      --accent-strong: #3e6c5e;
+      --accent-soft: #e8f0eb;
+      --danger: #b65b55;
+      --shadow: 0 18px 55px rgba(40, 43, 35, .08);
+      --reader-width: 760px;
+      --reader-size: 19px;
+      --reader-leading: 1.95;
+      --ui-font: "Vazirmatn", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+      --reading-font: "Vazirmatn", "Noto Naskh Arabic", Tahoma, Arial, sans-serif;
+      --topbar-height: 66px;
+      --sidebar-width: 292px;
+      --toc-width: 210px;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #171a18;
+      --surface: #1e2320;
+      --surface-2: #252b27;
+      --surface-3: #303832;
+      --text: #e5e8e1;
+      --muted: #a0a89f;
+      --muted-2: #7e8980;
+      --line: #303832;
+      --accent: #8db9a5;
+      --accent-strong: #abd0bd;
+      --accent-soft: #283a31;
+      --danger: #dc8980;
+      --shadow: 0 18px 55px rgba(0, 0, 0, .24);
+    }
+    [data-theme="sepia"] {
+      color-scheme: light;
+      --bg: #f1e9da;
+      --surface: #fbf4e8;
+      --surface-2: #eee3d0;
+      --surface-3: #e5d7c0;
+      --text: #40382e;
+      --muted: #807363;
+      --muted-2: #a0927f;
+      --line: #e6dac7;
+      --accent: #866a47;
+      --accent-strong: #6f5639;
+      --accent-soft: #eee4d3;
+      --danger: #a75e4c;
+      --shadow: 0 18px 55px rgba(76, 57, 34, .08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scrollbar-color: var(--surface-3) transparent; }
+    body {
+      margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+      font-family: var(--ui-font); -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    a { color: var(--accent-strong); }
+    .icon { width: 18px; height: 18px; display: inline-block; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .topbar {
+      height: var(--topbar-height); position: sticky; inset-block-start: 0; z-index: 40;
+      display: flex; align-items: center; gap: 14px; padding: 0 22px;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      border-bottom: 1px solid var(--line); backdrop-filter: blur(14px);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 220px; text-decoration: none; color: var(--text); }
+    .brand-mark { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-strong); }
+    .brand-mark .icon { width: 19px; height: 19px; }
+    .brand-copy { min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+    .brand-name { font-weight: 750; font-size: 13px; letter-spacing: -.2px; }
+    .brand-sub { color: var(--muted); font-size: 10px; }
+    .topbar-spacer { flex: 1; }
+    .book-top-title { max-width: 28vw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
+      width: 36px; height: 36px; border: 1px solid transparent; border-radius: 10px; background: transparent;
+      display: inline-grid; place-items: center; cursor: pointer; color: var(--muted); transition: .18s ease;
+    }
+    .icon-btn:hover { background: var(--surface-2); color: var(--text); border-color: var(--line); }
+    .icon-btn.active { color: var(--accent-strong); background: var(--accent-soft); }
+    .search-trigger {
+      height: 36px; min-width: 210px; padding: 0 11px; display: flex; gap: 9px; align-items: center;
+      border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--muted); cursor: pointer; font-size: 12px;
+    }
+    .search-trigger:hover { border-color: var(--accent); color: var(--text); }
+    .search-trigger .key { margin-inline-start: auto; font-size: 10px; border: 1px solid var(--line); background: var(--surface); padding: 2px 6px; border-radius: 5px; }
+    .app-shell { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); min-height: calc(100vh - var(--topbar-height)); }
+    .sidebar {
+      width: var(--sidebar-width); position: sticky; top: var(--topbar-height); height: calc(100vh - var(--topbar-height));
+      overflow-y: auto; border-inline-end: 1px solid var(--line); background: var(--surface); padding: 25px 17px 22px;
+      display: flex; flex-direction: column; gap: 21px; transition: transform .24s ease;
+    }
+    .book-card { padding: 5px 6px 0; }
+    .book-kicker { color: var(--accent-strong); font-size: 10px; font-weight: 750; letter-spacing: .45px; text-transform: uppercase; margin-bottom: 9px; }
+    .book-title { font-size: 19px; font-weight: 800; line-height: 1.55; margin: 0; letter-spacing: -.4px; }
+    .book-subtitle { color: var(--muted); font-size: 11px; line-height: 1.8; margin-top: 5px; }
+    .book-meta { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 13px; color: var(--muted); font-size: 10px; }
+    .meta-chip { display: inline-flex; align-items: center; gap: 5px; }
+    .meta-chip .icon { width: 13px; height: 13px; }
+    .progress-card { padding: 12px 13px; border: 1px solid var(--line); background: var(--bg); border-radius: 12px; }
+    .progress-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10px; color: var(--muted); }
+    .progress-value { color: var(--accent-strong); font-weight: 750; font-variant-numeric: tabular-nums; }
+    .progress-track { height: 4px; overflow: hidden; border-radius: 8px; background: var(--surface-3); margin-top: 10px; }
+    .progress-fill { width: 0; height: 100%; background: var(--accent); border-radius: inherit; transition: width .2s ease; }
+    .side-section { min-width: 0; }
+    .side-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 7px; color: var(--muted-2); font-size: 10px; font-weight: 800; letter-spacing: .6px; margin-bottom: 9px; }
+    .side-heading .count { color: var(--muted); font-weight: 600; letter-spacing: 0; }
+    .nav-tree { display: flex; flex-direction: column; gap: 2px; }
+    .tree-row { display: flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 7px; border-radius: 8px; color: var(--muted); font-size: 11px; cursor: pointer; user-select: none; }
+    .tree-row:hover { background: var(--surface-2); color: var(--text); }
+    .tree-row.selected { color: var(--accent-strong); background: var(--accent-soft); font-weight: 750; }
+    .tree-row .tree-caret { width: 15px; height: 15px; display: grid; place-items: center; opacity: .7; transition: transform .16s ease; }
+    .tree-row.open .tree-caret { transform: rotate(90deg); }
+    .tree-row .tree-caret .icon { width: 13px; height: 13px; }
+    .tree-row .tree-file-icon { width: 15px; height: 15px; display: grid; place-items: center; color: var(--muted-2); }
+    .tree-row .tree-file-icon .icon { width: 14px; height: 14px; }
+    .tree-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .tree-num { font-variant-numeric: tabular-nums; font-size: 9px; color: var(--muted-2); }
+    .tree-children { margin-inline-start: 12px; padding-inline-start: 8px; border-inline-start: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+    .tree-children[hidden] { display: none; }
+    .side-bottom { margin-top: auto; border-top: 1px solid var(--line); padding: 14px 5px 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .side-bottom-text { color: var(--muted-2); font-size: 10px; }
+    .github-link { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); text-decoration: none; font-size: 10px; }
+    .github-link:hover { color: var(--text); }
+    .main-area { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) var(--toc-width); gap: 0; }
+    .reader-column { min-width: 0; padding: 32px clamp(22px, 4vw, 58px) 90px; }
+    .reader-inner { width: min(100%, var(--reader-width)); margin: 0 auto; }
+    .breadcrumbs { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 10px; color: var(--muted-2); margin: 1px 0 22px; }
+    .breadcrumbs .crumb-current { color: var(--muted); }
+    .breadcrumbs .icon { width: 12px; height: 12px; }
+    .article-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 17px; }
+    .article-kind { font-size: 10px; color: var(--accent-strong); font-weight: 750; background: var(--accent-soft); border-radius: 5px; padding: 5px 8px; }
+    .article-tools { display: flex; align-items: center; gap: 4px; }
+    .article-tools .icon-btn { width: 32px; height: 32px; }
+    .article-meta-line { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; color: var(--muted-2); font-size: 10px; margin: 0 0 25px; }
+    .article-meta-line span { display: inline-flex; align-items: center; gap: 5px; }
+    .article-meta-line .icon { width: 13px; height: 13px; }
+    .markdown-body { font-family: var(--reading-font); font-size: var(--reader-size); line-height: var(--reader-leading); color: var(--text); overflow-wrap: anywhere; }
+    .markdown-body[dir="ltr"] { font-family: var(--reading-font-ltr, "Iowan Old Style", "Palatino Linotype", Georgia, serif); }
+    .markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4, .markdown-body h5, .markdown-body h6 {
+      color: var(--text); line-height: 1.55; font-weight: 800; letter-spacing: -.4px; scroll-margin-top: 92px;
+    }
+    .markdown-body h1 { font-family: var(--ui-font); font-size: clamp(29px, 3.4vw, 40px); margin: 0 0 22px; line-height: 1.45; }
+    .markdown-body h2 { font-family: var(--ui-font); font-size: 25px; margin: 2.2em 0 .75em; padding-bottom: 11px; border-bottom: 1px solid var(--line); }
+    .markdown-body h3 { font-family: var(--ui-font); font-size: 20px; margin: 1.8em 0 .6em; }
+    .markdown-body h4 { font-family: var(--ui-font); font-size: 17px; margin: 1.5em 0 .5em; }
+    .markdown-body p { margin: 0 0 1.35em; }
+    .markdown-body a { color: var(--accent-strong); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-underline-offset: 3px; }
+    .markdown-body a:hover { text-decoration-color: currentColor; }
+    .markdown-body strong { font-weight: 800; }
+    .markdown-body em { font-style: italic; }
+    .markdown-body blockquote { margin: 1.7em 0; padding: 15px 19px; border-inline-start: 3px solid var(--accent); background: var(--surface-2); color: var(--muted); border-radius: 8px 0 0 8px; }
+    .markdown-body blockquote p:last-child { margin-bottom: 0; }
+    .markdown-body ul, .markdown-body ol { padding-inline-start: 1.7em; margin: 0 0 1.4em; }
+    .markdown-body li { padding-inline-start: .25em; margin: .35em 0; }
+    .markdown-body li::marker { color: var(--accent); }
+    .markdown-body input[type="checkbox"] { accent-color: var(--accent); margin-inline-end: 7px; }
+    .markdown-body code { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; font-size: .79em; background: var(--surface-2); border: 1px solid var(--line); border-radius: 5px; padding: .12em .42em; direction: ltr; unicode-bidi: isolate; }
+    .markdown-body pre { direction: ltr; text-align: left; overflow-x: auto; background: #202722; color: #e7eee8; padding: 19px 21px; border-radius: 12px; margin: 1.6em 0; line-height: 1.7; font-size: 13px; tab-size: 2; }
+    .markdown-body pre code { border: 0; background: transparent; padding: 0; color: inherit; font-size: inherit; }
+    .markdown-body table { width: 100%; border-collapse: collapse; margin: 1.6em 0; font-size: .82em; line-height: 1.75; display: block; overflow-x: auto; }
+    .markdown-body th, .markdown-body td { padding: 10px 13px; border: 1px solid var(--line); min-width: 105px; text-align: start; }
+    .markdown-body th { background: var(--surface-2); font-weight: 800; }
+    .markdown-body hr { border: 0; height: 1px; background: var(--line); margin: 2.5em 0; }
+    .markdown-body img { max-width: 100%; height: auto; display: block; margin: 1.6em auto; border-radius: 10px; }
+    .markdown-body figure { margin: 1.7em 0; }
+    .markdown-body figcaption { text-align: center; color: var(--muted); font-size: .72em; margin-top: -1em; }
+    .markdown-body sup, .markdown-body sub { line-height: 0; }
+    .markdown-body .task-item { list-style: none; margin-inline-start: -1.3em; }
+    .markdown-body .footnote-ref { font-size: .7em; }
+    .article-footer { margin-top: 58px; border-top: 1px solid var(--line); padding-top: 25px; }
+    .chapter-navigation { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .chapter-nav-card { min-width: 0; min-height: 78px; border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px; background: var(--surface); text-align: start; cursor: pointer; transition: .18s ease; }
+    .chapter-nav-card:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow); }
+    .chapter-nav-card:disabled { opacity: .35; cursor: not-allowed; }
+    .chapter-nav-card .nav-overline { color: var(--muted-2); display: block; font-size: 9px; margin-bottom: 5px; }
+    .chapter-nav-card .nav-title { font-size: 12px; font-weight: 750; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+    .chapter-nav-card.next { text-align: end; }
+    .copyright-line { text-align: center; color: var(--muted-2); font-size: 9px; margin-top: 28px; }
+    .toc-panel { position: sticky; top: var(--topbar-height); height: calc(100vh - var(--topbar-height)); padding: 35px 17px 20px 20px; border-inline-start: 1px solid var(--line); overflow-y: auto; }
+    .toc-title { color: var(--muted-2); font-size: 10px; font-weight: 800; letter-spacing: .4px; margin-bottom: 16px; }
+    .toc-list { display: flex; flex-direction: column; gap: 4px; border-inline-start: 1px solid var(--line); }
+    .toc-link { display: block; color: var(--muted); border: 0; border-radius: 0 6px 6px 0; background: transparent; text-align: start; padding: 6px 11px; margin-inline-start: -1px; border-inline-start: 2px solid transparent; font-size: 10px; line-height: 1.7; cursor: pointer; }
+    .toc-link:hover { color: var(--text); background: var(--surface-2); }
+    .toc-link.active { color: var(--accent-strong); border-inline-start-color: var(--accent); font-weight: 750; }
+    .toc-link.level-3 { padding-inline-start: 23px; font-size: 9px; }
+    .toc-empty { color: var(--muted-2); font-size: 10px; line-height: 1.8; }
+    .mobile-scrim { display: none; position: fixed; inset: var(--topbar-height) 0 0; background: rgba(15, 20, 17, .35); z-index: 30; }
+    .reader-status { position: fixed; inset-inline-end: 20px; bottom: 18px; z-index: 20; padding: 8px 11px; border: 1px solid var(--line); border-radius: 9px; color: var(--muted); background: var(--surface); box-shadow: var(--shadow); font-size: 10px; opacity: 0; transform: translateY(6px); pointer-events: none; transition: .2s ease; }
+    .reader-status.show { opacity: 1; transform: translateY(0); }
+    .loading-state, .empty-state, .error-state { min-height: 55vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 12px; color: var(--muted); padding: 30px; }
+    .spinner { width: 25px; height: 25px; border: 2px solid var(--surface-3); border-top-color: var(--accent); border-radius: 50%; animation: spin .75s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .state-title { color: var(--text); font-size: 16px; font-weight: 800; }
+    .state-description { max-width: 460px; font-size: 12px; line-height: 1.9; }
+    .state-action { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 8px; padding: 8px 13px; cursor: pointer; font-size: 11px; }
+    .overlay { position: fixed; inset: 0; z-index: 80; display: none; align-items: flex-start; justify-content: center; padding: min(15vh, 100px) 18px 20px; background: rgba(14, 18, 15, .45); backdrop-filter: blur(4px); }
+    .overlay.open { display: flex; }
+    .dialog { width: min(100%, 620px); max-height: min(72vh, 720px); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 28px 90px rgba(0,0,0,.2); overflow: hidden; }
+    .dialog-head { display: flex; align-items: center; gap: 10px; padding: 15px 17px; border-bottom: 1px solid var(--line); }
+    .dialog-head .icon { color: var(--muted); }
+    .dialog-input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 14px; }
+    .dialog-body { overflow-y: auto; padding: 9px; }
+    .dialog-hint { color: var(--muted-2); font-size: 10px; padding: 16px; text-align: center; }
+    .search-result { display: flex; align-items: flex-start; gap: 11px; width: 100%; border: 0; background: transparent; padding: 11px 10px; border-radius: 9px; text-align: start; cursor: pointer; }
+    .search-result:hover { background: var(--surface-2); }
+    .result-icon { color: var(--accent); margin-top: 2px; }
+    .result-text { min-width: 0; }
+    .result-title { color: var(--text); font-size: 12px; font-weight: 750; }
+    .result-path { color: var(--muted-2); font-size: 9px; margin-top: 2px; }
+    .result-snippet { color: var(--muted); font-size: 10px; line-height: 1.8; margin-top: 5px; }
+    mark { background: #e8d99a; color: #3c3320; border-radius: 2px; padding: 0 2px; }
+    .settings-dialog { width: min(100%, 420px); }
+    .settings-head { padding: 19px 20px 13px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+    .settings-title { font-size: 14px; font-weight: 800; }
+    .settings-body { padding: 17px 20px 20px; display: flex; flex-direction: column; gap: 19px; overflow-y: auto; }
+    .setting-row { display: flex; flex-direction: column; gap: 9px; }
+    .setting-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 11px; }
+    .setting-value { color: var(--text); font-variant-numeric: tabular-nums; }
+    .setting-row input[type="range"] { accent-color: var(--accent); width: 100%; }
+    .segmented { display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: 9px; background: var(--surface-2); gap: 3px; }
+    .segment { border: 0; background: transparent; color: var(--muted); border-radius: 7px; padding: 8px 5px; font-size: 10px; cursor: pointer; }
+    .segment.selected { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.07); font-weight: 750; }
+    .setting-select { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; background: var(--surface); color: var(--text); font-size: 11px; outline: none; }
+    .settings-note { color: var(--muted-2); font-size: 9px; line-height: 1.8; }
+    .bookmarks-dialog { width: min(100%, 500px); }
+    .mobile-bottom { display: none; }
+    .hide-sidebar .app-shell { grid-template-columns: 0 minmax(0,1fr); }
+    .hide-sidebar .sidebar { transform: translateX(110%); padding-inline: 0; overflow: hidden; border: 0; }
+    .hide-toc .main-area { grid-template-columns: minmax(0,1fr); }
+    .hide-toc .toc-panel { display: none; }
+    @media (max-width: 1180px) {
+      :root { --toc-width: 180px; }
+      .book-top-title { display: none; }
+      .toc-panel { padding-inline: 13px; }
+    }
+    @media (max-width: 960px) {
+      .main-area { grid-template-columns: minmax(0,1fr); }
+      .toc-panel { display: none; }
+      .hide-toc .toc-panel { display: none; }
+    }
+    @media (max-width: 760px) {
+      :root { --topbar-height: 58px; --sidebar-width: 300px; --reader-size: 18px; }
+      .topbar { padding: 0 12px; gap: 8px; }
+      .brand { min-width: 0; flex: 1; }
+      .brand-sub { display: none; }
+      .search-trigger { min-width: 36px; width: 36px; padding: 0; justify-content: center; border: 0; background: transparent; }
+      .search-trigger .search-label, .search-trigger .key { display: none; }
+      .search-trigger:hover { border: 0; }
+      .top-actions { gap: 1px; }
+      .top-actions .icon-btn { width: 34px; height: 34px; }
+      .app-shell { display: block; }
+      .sidebar { position: fixed; z-index: 35; inset-block: var(--topbar-height) 0; inset-inline-start: 0; top: var(--topbar-height); height: calc(100dvh - var(--topbar-height)); transform: translateX(110%); box-shadow: var(--shadow); }
+      [dir="rtl"] .sidebar { transform: translateX(110%); }
+      .sidebar.mobile-open { transform: translateX(0); }
+      .mobile-scrim.show { display: block; }
+      .reader-column { padding: 22px 18px 100px; }
+      .breadcrumbs { margin-bottom: 16px; }
+      .markdown-body h1 { font-size: 29px; }
+      .markdown-body h2 { font-size: 22px; }
+      .chapter-navigation { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .chapter-nav-card { padding: 11px; min-height: 70px; }
+      .mobile-bottom { position: fixed; z-index: 25; inset-inline: 0; bottom: 0; display: flex; align-items: center; justify-content: space-around; padding: 7px 12px calc(7px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(14px); }
+      .mobile-bottom button { border: 0; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 9px; padding: 3px 12px; cursor: pointer; }
+      .mobile-bottom button .icon { width: 18px; height: 18px; }
+      .reader-status { bottom: 72px; }
+      .overlay { padding-top: 8vh; }
+    }
+    @media (max-width: 390px) {
+      .brand-name { max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .article-kind { display: none; }
+      .reader-column { padding-inline: 14px; }
+    }
+    @media print {
+      :root { --text: #111; --muted: #555; --line: #ddd; }
+      body { background: white !important; color: black !important; }
+      .topbar, .sidebar, .toc-panel, .breadcrumbs, .article-toolbar, .article-footer, .mobile-bottom, .reader-status { display: none !important; }
+      .app-shell, .main-area { display: block !important; }
+      .reader-column { padding: 0 !important; }
+      .reader-inner { width: 100% !important; }
+      .markdown-body { font-size: 12pt !important; line-height: 1.8 !important; }
+      .markdown-body pre { white-space: pre-wrap; }
+      a { color: black !important; text-decoration: none !important; }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <header class="topbar">
+    <button class="icon-btn" id="menuButton" aria-label="باز کردن فهرست" title="فهرست فصل‌ها"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <a class="brand" href="#" id="brandHome" aria-label="صفحهٔ اصلی کتاب">
+      <span class="brand-mark"><svg class="icon" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h7"/></svg></span>
+      <span class="brand-copy"><span class="brand-name" id="appBrand">کتاب‌خوان</span><span class="brand-sub">یک فضای آرام برای مطالعه</span></span>
+    </a>
+    <span class="book-top-title" id="topBookTitle"></span>
+    <div class="topbar-spacer"></div>
+    <button class="search-trigger" id="searchButton" aria-label="جست‌وجو در کتاب"><svg class="icon" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><span class="search-label">جست‌وجو در کتاب...</span><span class="key">Ctrl K</span></button>
+    <div class="top-actions">
+      <button class="icon-btn" id="themeQuickButton" title="تغییر پوسته" aria-label="تغییر پوسته"><svg class="icon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.3 8.3 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg></button>
+      <button class="icon-btn" id="settingsButton" title="تنظیمات مطالعه" aria-label="تنظیمات مطالعه"><svg class="icon" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.1.9-1.1 1.9-1.4-.5a7.8 7.8 0 0 1-1.3.8l-.2 1.5h-2.2l-.4-1.4a7.7 7.7 0 0 1-1.5 0l-.4 1.4H9.9l-.2-1.5a7.8 7.8 0 0 1-1.3-.8l-1.4.5-1.1-1.9 1.1-.9a7 7 0 0 1-.2-1.5l-1.2-.8.6-2.1 1.5.1c.3-.4.7-.8 1.1-1.1l-.2-1.5 2.1-.8.9 1.2a7.5 7.5 0 0 1 1.5 0l.9-1.2 2.1.8-.2 1.5c.4.3.8.7 1.1 1.1l1.5-.1.6 2.1-1.2.8a7 7 0 0 1-.1 1.5Z" transform="translate(-1 -1) scale(1.08)"/></svg></button>
+    </div>
+  </header>
+
+  <div class="mobile-scrim" id="mobileScrim"></div>
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar" id="sidebar">
+      <section class="book-card">
+        <div class="book-kicker">کتابخانهٔ شخصی</div>
+        <h1 class="book-title" id="bookTitle">در حال بارگذاری کتاب...</h1>
+        <div class="book-subtitle" id="bookSubtitle"></div>
+        <div class="book-meta" id="bookMeta"></div>
+      </section>
+      <section class="progress-card">
+        <div class="progress-head"><span>پیشرفت مطالعه</span><span class="progress-value" id="progressText">۰٪</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </section>
+      <section class="side-section">
+        <div class="side-heading"><span>فهرست کتاب</span><span class="count" id="chapterCount"></span></div>
+        <nav class="nav-tree" id="chapterTree" aria-label="فهرست فصل‌ها">
+          <div class="loading-state" style="min-height:120px;padding:12px"><div class="spinner"></div><span style="font-size:10px">در حال دریافت فهرست...</span></div>
+        </nav>
+      </section>
+      <section class="side-section">
+        <div class="side-heading"><span>دسترسی سریع</span></div>
+        <div class="nav-tree">
+          <button class="tree-row" id="showBookmarks"><span class="tree-file-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M6 4.8A1.8 1.8 0 0 1 7.8 3h8.4A1.8 1.8 0 0 1 18 4.8V21l-6-4-6 4z"/></svg></span><span class="tree-label">نشانک‌های من</span><span class="tree-num" id="bookmarkCount">۰</span></button>
+          <button class="tree-row" id="continueReading"><span class="tree-file-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M12 8v4l2.8 1.8"/><circle cx="12" cy="12" r="9"/></svg></span><span class="tree-label">ادامهٔ مطالعه</span></button>
+        </div>
+      </section>
+      <div class="side-bottom">
+        <span class="side-bottom-text">ساخته‌شده برای مطالعهٔ متمرکز</span>
+        <a class="github-link" id="githubLink" href="https://github.com" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3-.3 6.2-1.5 6.2-6.7a5.2 5.2 0 0 0-1.4-3.6 4.8 4.8 0 0 0-.1-3.6s-1.1-.3-3.7 1.4a12.8 12.8 0 0 0-6.7 0C5.8.3 4.7.6 4.7.6a4.8 4.8 0 0 0-.1 3.6 5.2 5.2 0 0 0-1.4 3.6c0 5.2 3.2 6.4 6.2 6.7a3.4 3.4 0 0 0-.9 2.6V22" transform="translate(1 1) scale(.92)"/></svg>منبع</a>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <section class="reader-column">
+        <div class="reader-inner" id="readerInner">
+          <div class="breadcrumbs" id="breadcrumbs"><span>کتابخانه</span></div>
+          <div class="article-toolbar">
+            <span class="article-kind" id="articleKind">متن کتاب</span>
+            <div class="article-tools">
+              <button class="icon-btn" id="bookmarkButton" title="افزودن به نشانک‌ها" aria-label="افزودن به نشانک‌ها"><svg class="icon" viewBox="0 0 24 24"><path d="M6 4.8A1.8 1.8 0 0 1 7.8 3h8.4A1.8 1.8 0 0 1 18 4.8V21l-6-4-6 4z"/></svg></button>
+              <button class="icon-btn" id="copyLinkButton" title="کپی پیوند این بخش" aria-label="کپی پیوند"><svg class="icon" viewBox="0 0 24 24"><path d="M10 13.5a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.7 1.7"/><path d="M14 10.5a4.5 4.5 0 0 0-6.4 0l-3 3A4.5 4.5 0 0 0 11 19.9l1.7-1.7"/></svg></button>
+              <button class="icon-btn" id="printButton" title="چاپ یا ذخیره به PDF" aria-label="چاپ"><svg class="icon" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7zM17 11h.01"/></svg></button>
+            </div>
+          </div>
+          <div id="articleMeta" class="article-meta-line" hidden></div>
+          <article class="markdown-body" id="articleContent" dir="auto">
+            <div class="loading-state"><div class="spinner"></div><div class="state-title">در حال آماده‌سازی کتاب</div><div class="state-description">ساختار پوشه‌ها و فایل‌های Markdown در حال دریافت است.</div></div>
+          </article>
+          <footer class="article-footer" id="articleFooter" hidden>
+            <div class="chapter-navigation">
+              <button class="chapter-nav-card" id="previousButton"><span class="nav-overline">بخش قبلی</span><span class="nav-title" id="previousTitle">—</span></button>
+              <button class="chapter-nav-card next" id="nextButton"><span class="nav-overline">بخش بعدی</span><span class="nav-title" id="nextTitle">—</span></button>
+            </div>
+            <div class="copyright-line" id="footerCopyright"></div>
+          </footer>
+        </div>
+      </section>
+      <aside class="toc-panel" id="tocPanel">
+        <div class="toc-title">در این بخش</div>
+        <nav class="toc-list" id="tocList"><div class="toc-empty">عنوان‌های این بخش پس از بارگذاری نمایش داده می‌شوند.</div></nav>
+      </aside>
+    </main>
+  </div>
+
+  <nav class="mobile-bottom" aria-label="ابزارهای مطالعه">
+    <button id="mobileMenu"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>فهرست</span></button>
+    <button id="mobileSearch"><svg class="icon" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><span>جست‌وجو</span></button>
+    <button id="mobileBookmark"><svg class="icon" viewBox="0 0 24 24"><path d="M6 4.8A1.8 1.8 0 0 1 7.8 3h8.4A1.8 1.8 0 0 1 18 4.8V21l-6-4-6 4z"/></svg><span>نشانک</span></button>
+    <button id="mobileSettings"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.1.9-1.1 1.9-1.4-.5a7.8 7.8 0 0 1-1.3.8l-.2 1.5h-2.2l-.4-1.4a7.7 7.7 0 0 1-1.5 0l-.4 1.4H9.9l-.2-1.5a7.8 7.8 0 0 1-1.3-.8l-1.4.5-1.1-1.9 1.1-.9a7 7 0 0 1-.2-1.5l-1.2-.8.6-2.1 1.5.1c.3-.4.7-.8 1.1-1.1l-.2-1.5 2.1-.8.9 1.2a7.5 7.5 0 0 1 1.5 0l.9-1.2 2.1.8-.2 1.5c.4.3.8.7 1.1 1.1l1.5-.1.6 2.1-1.2.8a7 7 0 0 1-.1 1.5Z" transform="translate(-1 -1) scale(1.08)"/></svg><span>نمایش</span></button>
+  </nav>
+
+  <div class="reader-status" id="statusToast" role="status" aria-live="polite"></div>
+
+  <div class="overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="جست‌وجو در کتاب">
+    <div class="dialog">
+      <div class="dialog-head"><svg class="icon" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input class="dialog-input" id="searchInput" type="search" placeholder="عبارت موردنظر را در کل کتاب جست‌وجو کن..." autocomplete="off"><button class="icon-btn" data-close="searchOverlay" aria-label="بستن"><svg class="icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <div class="dialog-body" id="searchResults"><div class="dialog-hint">برای جست‌وجو حداقل دو حرف وارد کن.</div></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="تنظیمات مطالعه">
+    <div class="dialog settings-dialog">
+      <div class="settings-head"><span class="settings-title">تنظیمات مطالعه</span><button class="icon-btn" data-close="settingsOverlay" aria-label="بستن"><svg class="icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <div class="settings-body">
+        <div class="setting-row"><div class="setting-label"><span>پوستهٔ مطالعه</span></div><div class="segmented" id="themeSegments"><button class="segment selected" data-theme-choice="light">روشن</button><button class="segment" data-theme-choice="sepia">کاغذی</button><button class="segment" data-theme-choice="dark">تیره</button></div></div>
+        <div class="setting-row"><label class="setting-label" for="fontSizeRange"><span>اندازهٔ نوشته</span><span class="setting-value" id="fontSizeValue">۱۹ پیکسل</span></label><input id="fontSizeRange" type="range" min="15" max="27" value="19"></div>
+        <div class="setting-row"><label class="setting-label" for="lineHeightRange"><span>فاصلهٔ خطوط</span><span class="setting-value" id="lineHeightValue">۱٫۹۵</span></label><input id="lineHeightRange" type="range" min="1.5" max="2.3" step="0.05" value="1.95"></div>
+        <div class="setting-row"><label class="setting-label" for="widthSelect"><span>عرض ستون مطالعه</span></label><select class="setting-select" id="widthSelect"><option value="680px">جمع‌وجور</option><option value="760px" selected>استاندارد</option><option value="900px">باز</option></select></div>
+        <div class="setting-row"><label class="setting-label" for="fontSelect"><span>قلم متن</span></label><select class="setting-select" id="fontSelect"><option value="fa">فارسی خوانا (پیش‌فرض)</option><option value="serif">سریف / کتابی</option><option value="sans">بدون سریف</option><option value="system">فونت سیستم</option></select></div>
+        <div class="setting-row"><label class="setting-label" for="directionSelect"><span>جهت متن کتاب</span></label><select class="setting-select" id="directionSelect"><option value="auto">تشخیص خودکار</option><option value="rtl">راست‌به‌چپ</option><option value="ltr">چپ‌به‌راست</option></select></div>
+        <div class="settings-note">تنظیمات در همین مرورگر ذخیره می‌شوند. اگر فونت محلی اضافه کنی، می‌توانی نام آن را در فایل index.html جایگزین فونت پیش‌فرض کنی.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="bookmarksOverlay" role="dialog" aria-modal="true" aria-label="نشانک‌های من">
+    <div class="dialog bookmarks-dialog">
+      <div class="settings-head"><span class="settings-title">نشانک‌های من</span><button class="icon-btn" data-close="bookmarksOverlay" aria-label="بستن"><svg class="icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <div class="dialog-body" id="bookmarksList"><div class="dialog-hint">هنوز نشانکی ذخیره نکرده‌ای.</div></div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+    let STORAGE_KEY = 'md-reader:v1';
+    const DEFAULT_CONFIG = {
+      title: 'عنوان کتاب', subtitle: 'ترجمه و یادداشت‌ها', author: '', translator: '',
+      language: 'fa', direction: 'auto', contentDir: 'chapters', repository: '', branch: '',
+      description: '', copyright: '', exclude: ['**/drafts/**', '**/_*'], brand: 'کتاب‌خوان'
+    };
+    const state = {
+      config: {...DEFAULT_CONFIG}, repo: null, branch: null, files: [], flatFiles: [], current: null,
+      tree: null, cache: new Map(), settings: {theme:'light', fontSize:19, lineHeight:1.95, width:'760px', font:'fa', direction:'auto'},
+      bookmarks: [], lastRead: null, readingProgress: {}, scrollSaveTimer: null, scrollObserver: null,
+      searchTimer: null, isLoading: false, expanded: new Set(), currentMeta: {}
+    };
+
+    const icons = {
+      folder: '<svg class="icon" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H10l2 2h7.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>',
+      file: '<svg class="icon" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"/><path d="M14 3.5V8h4M8 12h8M8 16h8"/></svg>',
+      chevron: '<svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>'
+    };
+
+    function loadStored() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        if (saved.settings) state.settings = {...state.settings, ...saved.settings};
+        if (Array.isArray(saved.bookmarks)) state.bookmarks = saved.bookmarks;
+        if (saved.lastRead) state.lastRead = saved.lastRead;
+        if (saved.readingProgress) state.readingProgress = saved.readingProgress;
+      } catch (_) { /* Ignore corrupt local preferences. */ }
+      applySettings(false);
+      updateBookmarkCount();
+    }
+    function persist() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({settings:state.settings, bookmarks:state.bookmarks, lastRead:state.lastRead, readingProgress:state.readingProgress})); } catch (_) {}
+    }
+    function showToast(message) {
+      const toast = $('#statusToast'); toast.textContent = message; toast.classList.add('show');
+      clearTimeout(showToast.timer); showToast.timer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+    function normalizePath(path) { return String(path || '').replace(/^\/+|\/+$/g, '').replace(/\\/g,'/'); }
+    function treeRelativePath(path) { const root = normalizePath(state.config.contentDir || 'chapters'); return root && root !== '.' && path.startsWith(root + '/') ? path.slice(root.length + 1) : path; }
+    function niceName(raw) {
+      let name = String(raw || '').replace(/\.(md|markdown)$/i, '').replace(/(^|\/)README$/i, '$1');
+      name = name.split('/').pop() || 'مقدمه';
+      name = name.replace(/^\d+[-_. ]*/, '').replace(/[-_]+/g, ' ').replace(/\s+/g,' ').trim();
+      if (!name) return 'مقدمه';
+      return name.charAt(0).toLocaleUpperCase('fa') + name.slice(1);
+    }
+    function naturalCompare(a,b) { return a.localeCompare(b, undefined, {numeric:true, sensitivity:'base'}); }
+    function safeText(value) { return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+    function escapeRegExp(text) { return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+    function isExcluded(path, patterns = []) {
+      return patterns.some(pattern => {
+        const escaped = String(pattern).replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*\*/g,'.*').replace(/\*/g,'[^/]*').replace(/\?/g,'.');
+        return new RegExp('^'+escaped+'$').test(path);
+      });
+    }
+    function githubContext() {
+      if (state.config.repository && !/^YOUR_GITHUB_USERNAME\//i.test(state.config.repository)) {
+        const [owner, repo] = state.config.repository.split('/');
+        if (owner && repo) return {owner, repo};
+      }
+      const host = location.hostname;
+      if (host.endsWith('.github.io')) {
+        const owner = host.split('.')[0];
+        const first = location.pathname.split('/').filter(Boolean)[0];
+        return {owner, repo:first || `${owner}.github.io`};
+      }
+      return null;
+    }
+    async function fetchJson(url) {
+      const response = await fetch(url, {headers:{'Accept':'application/vnd.github+json'}});
+      if (!response.ok) {
+        let reason = `${response.status} ${response.statusText}`;
+        try { const body = await response.json(); if (body.message) reason = body.message; } catch (_) {}
+        throw new Error(reason);
+      }
+      return response.json();
+    }
+    async function fetchText(url) {
+      const response = await fetch(url, {cache:'no-store'});
+      if (!response.ok) throw new Error(`دریافت فایل ناموفق بود (${response.status})`);
+      return response.text();
+    }
+    async function loadConfig() {
+      try {
+        const local = await fetch('./book.json', {cache:'no-store'});
+        if (local.ok) {
+          const parsed = await local.json();
+          state.config = {...DEFAULT_CONFIG, ...parsed};
+        }
+      } catch (error) { console.warn('book.json was not loaded; using defaults.', error); }
+      document.title = `${state.config.title || 'کتاب'} | کتاب‌خوان`;
+      $('#appBrand').textContent = state.config.brand || 'کتاب‌خوان';
+      $('#topBookTitle').textContent = state.config.title || '';
+      $('#bookTitle').textContent = state.config.title || 'عنوان کتاب';
+      $('#bookSubtitle').textContent = state.config.subtitle || state.config.description || '';
+      const meta = [];
+      if (state.config.author) meta.push(`<span class="meta-chip">${icons.file}<span>${safeText(state.config.author)}</span></span>`);
+      if (state.config.translator) meta.push(`<span class="meta-chip"><svg class="icon" viewBox="0 0 24 24"><path d="M4 5h10M9 3v2m1 0c-.5 4-2.5 7-6 9m2-6c1 2 3 4 6 5M14 19l3.2-8 3.2 8M15.2 16h4"/></svg><span>${safeText(state.config.translator)}</span></span>`);
+      $('#bookMeta').innerHTML = meta.join('');
+      $('#footerCopyright').textContent = state.config.copyright || '';
+      const repo = githubContext();
+      if (repo) {
+        state.repo = repo;
+        $('#githubLink').href = `https://github.com/${repo.owner}/${repo.repo}`;
+      } else if (state.config.sourceUrl) {
+        $('#githubLink').href = state.config.sourceUrl;
+      } else {
+        $('#githubLink').hidden = true;
+      }
+    }
+    async function discoverFiles() {
+      const repo = state.repo || githubContext();
+      if (!repo) throw new Error('مخزن GitHub مشخص نیست. در فایل book.json مقدار repository را به شکل owner/repository وارد کن.');
+      state.repo = repo;
+      const repoInfo = await fetchJson(`https://api.github.com/repos/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.repo)}`);
+      const branch = state.config.branch || repoInfo.default_branch || 'main';
+      state.branch = branch;
+      const tree = await fetchJson(`https://api.github.com/repos/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.repo)}/git/trees/${encodeURIComponent(branch)}?recursive=1`);
+      if (tree.truncated) console.warn('Git tree was truncated; very large repositories may need an explicit manifest.');
+      const root = normalizePath(state.config.contentDir || 'chapters');
+      const rootIsRepo = !root || root === '.';
+      const extensions = (state.config.extensions || ['.md','.markdown']).map(x => String(x).toLowerCase());
+      const found = (tree.tree || []).filter(item => item.type === 'blob' && extensions.some(ext => item.path.toLowerCase().endsWith(ext)) && (rootIsRepo || item.path.startsWith(root + '/')))
+        .filter(item => !isExcluded(item.path, state.config.exclude || []))
+        .filter(item => rootIsRepo ? !/^(README|readme)\.(md|markdown)$/i.test(item.path) : true)
+        .map(item => ({path:item.path, relative:rootIsRepo ? item.path : item.path.slice(root.length + 1), sha:item.sha, size:item.size || 0}));
+      if (!found.length) throw new Error(`هیچ فایل Markdown در پوشهٔ «${root || '/'}» پیدا نشد. مقدار contentDir در book.json را بررسی کن.`);
+      found.sort((a,b) => naturalCompare(a.relative,b.relative));
+      state.files = found;
+      buildTree();
+    }
+    function buildTree() {
+      const root = {type:'folder', name:'root', path:'', children:[], index:new Map(), source:null};
+      for (const file of state.files) {
+        const parts = file.relative.split('/').filter(Boolean);
+        if (!parts.length) continue;
+        let node = root;
+        const dirs = parts.slice(0,-1);
+        for (const dir of dirs) {
+          if (!node.index.has(dir)) {
+            const folder = {type:'folder', name:dir, path:node.path ? `${node.path}/${dir}` : dir, children:[], index:new Map(), source:null};
+            node.index.set(dir, folder); node.children.push(folder);
+          }
+          node = node.index.get(dir);
+        }
+        const fileName = parts[parts.length-1];
+        if (/^readme\.(md|markdown)$/i.test(fileName)) {
+          node.source = file;
+        } else {
+          const leaf = {type:'file', name:fileName, path:file.relative, file, children:[]};
+          node.children.push(leaf);
+        }
+      }
+      function sortNode(node) {
+        node.children.sort((a,b) => {
+          if (a.type !== b.type) return a.type === 'folder' ? -1 : 1;
+          return naturalCompare(a.name,b.name);
+        });
+        node.children.forEach(child => { if (child.type === 'folder') sortNode(child); });
+      }
+      sortNode(root);
+      state.tree = root;
+      state.flatFiles = [];
+      function collect(node) {
+        if (node.type === 'folder') {
+          if (node.source) state.flatFiles.push({...node.source, label:niceName(node.path || node.name), folderPath:node.path});
+          node.children.forEach(collect);
+        } else state.flatFiles.push({...node.file, label:niceName(node.name), folderPath:node.path.split('/').slice(0,-1).join('/')});
+      }
+      collect(root);
+      // Files at the root of contentDir are included and sorted in the same natural order.
+      state.flatFiles.sort((a,b) => naturalCompare(a.relative,b.relative));
+      $('#chapterCount').textContent = `${state.flatFiles.length.toLocaleString('fa-IR')} بخش`;
+      renderTree();
+    }
+    function folderHasContent(node) { return !!node.source; }
+    function renderTree() {
+      const host = $('#chapterTree');
+      if (!state.tree) return;
+      host.innerHTML = '';
+      const makeFolder = (node, depth = 0) => {
+        const wrapper = document.createElement('div');
+        const hasChildren = node.children.length > 0;
+        const row = document.createElement('div');
+        row.className = 'tree-row' + (state.expanded.has(node.path) ? ' open' : '');
+        row.style.paddingInlineStart = `${7 + Math.min(depth,5)*4}px`;
+        const caret = document.createElement('span'); caret.className = 'tree-caret'; caret.innerHTML = hasChildren ? icons.chevron : '<span style="width:13px"></span>';
+        const label = document.createElement('span'); label.className = 'tree-label'; label.textContent = niceName(node.name);
+        const icon = document.createElement('span'); icon.className = 'tree-file-icon'; icon.innerHTML = icons.folder;
+        row.append(caret, icon, label);
+        if (node.source) {
+          row.title = `باز کردن ${niceName(node.path)}`;
+          if (state.current?.path === node.source.path) row.classList.add('selected');
+        }
+        const children = document.createElement('div'); children.className = 'tree-children'; children.hidden = !state.expanded.has(node.path);
+        if (hasChildren) node.children.forEach(child => children.append(child.type === 'folder' ? makeFolder(child, depth+1) : makeFile(child, depth+1)));
+        row.addEventListener('click', () => {
+          const wasOpen = state.expanded.has(node.path);
+          if (node.source) openFile(node.source.path);
+          if (hasChildren) {
+            const shouldOpen = !wasOpen;
+            if (shouldOpen) state.expanded.add(node.path); else state.expanded.delete(node.path);
+            renderTree();
+          }
+        });
+        wrapper.append(row); if (hasChildren) wrapper.append(children);
+        return wrapper;
+      };
+      const makeFile = (node, depth = 0) => {
+        const row = document.createElement('button'); row.type = 'button'; row.className = 'tree-row';
+        row.style.width = '100%'; row.style.textAlign = 'start'; row.style.paddingInlineStart = `${7 + Math.min(depth,5)*4}px`;
+        if (state.current?.path === node.file.path) row.classList.add('selected');
+        const icon = document.createElement('span'); icon.className = 'tree-file-icon'; icon.innerHTML = icons.file;
+        const label = document.createElement('span'); label.className = 'tree-label'; label.textContent = niceName(node.name);
+        row.append(icon,label); row.addEventListener('click', () => { openFile(node.file.path); closeMobileSidebar(); });
+        return row;
+      };
+      state.tree.children.forEach(child => host.append(child.type === 'folder' ? makeFolder(child,0) : makeFile(child,0)));
+      if (state.tree.source) {
+        const row = document.createElement('button'); row.type='button'; row.className='tree-row' + (state.current?.path === state.tree.source.path ? ' selected' : ''); row.innerHTML = `${icons.file}<span class="tree-label">${safeText(niceName(state.tree.source.path))}</span>`;
+        row.addEventListener('click',()=>openFile(state.tree.source.path)); host.prepend(row);
+      }
+      if (!host.children.length) host.innerHTML = '<div class="toc-empty">فایلی برای نمایش وجود ندارد.</div>';
+    }
+    function renderTreeSelection() {
+      renderTree();
+      // Re-open ancestor folders of the active file.
+      if (!state.current) return;
+      const dir = treeRelativePath(state.current.path).split('/').slice(0,-1);
+      for (let i=1;i<=dir.length;i++) state.expanded.add(dir.slice(0,i).join('/'));
+      renderTree();
+    }
+    function fileUrl(path) {
+      const encoded = path.split('/').map(encodeURIComponent).join('/');
+      return `https://raw.githubusercontent.com/${state.repo.owner}/${state.repo.repo}/${encodeURIComponent(state.branch).replace(/%2F/g,'/')}/${encoded}`;
+    }
+    function stripFrontMatter(markdown) {
+      if (!markdown.startsWith('---')) return {body:markdown, meta:{}};
+      const match = markdown.match(/^---\s*\n([\s\S]*?)\n---\s*\n?/);
+      if (!match) return {body:markdown, meta:{}};
+      const meta = {};
+      match[1].split(/\r?\n/).forEach(line => {
+        const pair = line.match(/^([\w-]+):\s*(.*?)\s*$/);
+        if (pair) meta[pair[1]] = pair[2].replace(/^['"]|['"]$/g,'');
+      });
+      return {body:markdown.slice(match[0].length), meta};
+    }
+    function inlineMarkdown(text) {
+      let s = safeText(text);
+      const code = [];
+      s = s.replace(/`([^`]+)`/g, (_,v) => { const key = `@@CODE${code.length}@@`; code.push(`<code>${v}</code>`); return key; });
+      s = s.replace(/!\[([^\]]*)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)/g, (_,alt,src,title) => {
+        const safe = safeHref(src, true); return safe ? `<img src="${safe}" alt="${alt}" loading="lazy"${title?` title="${title}"`:''}>` : alt;
+      });
+      s = s.replace(/\[([^\]]+)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)/g, (_,label,href,title) => {
+        const safe = safeHref(href, false); return safe ? `<a href="${safe}"${title?` title="${title}"`:''} target="_blank" rel="noopener noreferrer">${label}</a>` : label;
+      });
+      s = s.replace(/\*\*(.+?)\*\*|__(.+?)__/g, '<strong>$1$2</strong>');
+      s = s.replace(/~~(.+?)~~/g, '<del>$1</del>');
+      s = s.replace(/(^|[^*])\*(?!\s)(.+?)(?<!\s)\*(?!\*)/g, '$1<em>$2</em>');
+      s = s.replace(/(^|[^_])_(?!\s)(.+?)(?<!\s)_(?!_)/g, '$1<em>$2</em>');
+      s = s.replace(/\\([\\`*_{}\[\]()#+.!|>-])/g, '$1');
+      code.forEach((value,i) => { s = s.replace(`@@CODE${i}@@`, value); });
+      return s;
+    }
+    function resolveContentPath(rawPath) {
+      const contentDir = normalizePath(state.config.contentDir || 'chapters');
+      const currentDir = state.current?.path ? state.current.path.split('/').slice(0,-1) : contentDir.split('/').filter(Boolean);
+      const parts = rawPath.startsWith('/') ? contentDir.split('/').filter(Boolean) : currentDir.slice();
+      const input = rawPath.startsWith('/') ? rawPath.slice(1) : rawPath;
+      for (const part of input.split('/')) {
+        if (!part || part === '.') continue;
+        if (part === '..') parts.pop();
+        else parts.push(part);
+      }
+      return parts.join('/');
+    }
+    function safeHref(href, image) {
+      const raw = String(href || '').trim();
+      if (!raw || /^javascript:/i.test(raw) || /^data:/i.test(raw)) return '';
+      if (/^(https?:|mailto:|#)/i.test(raw)) return raw.replace(/"/g,'%22');
+      if (raw.startsWith('//')) return `https:${raw}`;
+      if (image) {
+        const cleanPath = raw.split(/[?#]/)[0];
+        const combined = resolveContentPath(cleanPath);
+        return `https://raw.githubusercontent.com/${state.repo.owner}/${state.repo.repo}/${encodeURIComponent(state.branch).replace(/%2F/g,'/')}/${combined.split('/').map(encodeURIComponent).join('/')}`;
+      }
+      // Relative links to another Markdown file become in-app chapter navigation.
+      const [pathPart, fragment] = raw.split('#', 2);
+      if (/\.(md|markdown)$/i.test(pathPart) || /\/$/.test(pathPart)) {
+        let resolved = resolveContentPath(pathPart);
+        if (/\/$/.test(pathPart)) resolved = `${resolved}/README.md`;
+        const target = state.flatFiles.find(file => file.path.toLowerCase() === resolved.toLowerCase());
+        if (target) return `#file=${encodeURIComponent(target.path)}${fragment ? `&section=${encodeURIComponent(fragment)}` : ''}`;
+      }
+      return '';
+    }
+    function parseMarkdown(markdown) {
+      const lines = markdown.replace(/\r\n?/g,'\n').split('\n');
+      const out = []; let i = 0; let firstHeading = ''; const usedHeadingIds = new Map();
+      const isTableLine = line => /^\s*\|?.+\|.+\|?\s*$/.test(line);
+      const isTableDivider = line => /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
+      const listStart = line => /^\s{0,3}([-+*]|\d+[.)])\s+/.test(line);
+      const headingId = text => {
+        const base = (text.toLocaleLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}\s-]/gu,'').trim().replace(/\s+/g,'-') || 'section');
+        const count = (usedHeadingIds.get(base) || 0) + 1; usedHeadingIds.set(base,count);
+        return count === 1 ? base : `${base}-${count}`;
+      };
+      while (i < lines.length) {
+        let line = lines[i];
+        if (!line.trim()) { i++; continue; }
+        if (/^\s*```/.test(line) || /^\s*~~~/.test(line)) {
+          const fence = line.trim().slice(0,3); const lang = line.trim().slice(3).trim(); i++;
+          const code = []; while (i < lines.length && !lines[i].trim().startsWith(fence)) code.push(lines[i++]);
+          if (i < lines.length) i++;
+          out.push(`<pre><code${lang?` class="language-${safeText(lang)}"`:''}>${safeText(code.join('\n'))}</code></pre>`); continue;
+        }
+        const heading = line.match(/^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$/);
+        if (heading) {
+          const level = heading[1].length, content = heading[2].trim(), id = headingId(content);
+          if (!firstHeading && level === 1) firstHeading = content.replace(/[*_`]/g,'');
+          out.push(`<h${level} id="${id}">${inlineMarkdown(content)}</h${level}>`); i++; continue;
+        }
+        if (/^\s{0,3}(---+|___+|\*\s*\*\s*\*+)\s*$/.test(line)) { out.push('<hr>'); i++; continue; }
+        if (/^\s*>/.test(line)) {
+          const quote = []; while (i < lines.length && /^\s*>/.test(lines[i])) quote.push(lines[i++].replace(/^\s*> ?/,''));
+          out.push(`<blockquote>${parseMarkdown(quote.join('\n')).html}</blockquote>`); continue;
+        }
+        if (isTableLine(line) && i+1 < lines.length && isTableDivider(lines[i+1])) {
+          const split = row => row.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(v=>v.trim());
+          const headers = split(line); i += 2; const rows = [];
+          while (i < lines.length && lines[i].includes('|') && lines[i].trim()) { rows.push(split(lines[i])); i++; }
+          out.push(`<table><thead><tr>${headers.map(v=>`<th>${inlineMarkdown(v)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${headers.map((_,n)=>`<td>${inlineMarkdown(row[n]||'')}</td>`).join('')}</tr>`).join('')}</tbody></table>`); continue;
+        }
+        if (listStart(line)) {
+          const ordered = /^\s{0,3}\d+[.)]/.test(line); const tag = ordered?'ol':'ul'; const items=[];
+          while (i < lines.length && listStart(lines[i])) {
+            const current = lines[i++]; const match = current.match(/^\s{0,3}([-+*]|\d+[.)])\s+(.*)$/); let text = match ? match[2] : current;
+            const task = text.match(/^\[([ xX])\]\s*(.*)$/);
+            if (task) text = `<input type="checkbox" disabled ${task[1].toLowerCase()==='x'?'checked':''}>${inlineMarkdown(task[2])}`;
+            else text = inlineMarkdown(text);
+            while (i < lines.length && /^\s{2,}\S/.test(lines[i]) && !listStart(lines[i])) text += `<br>${inlineMarkdown(lines[i++].trim())}`;
+            items.push(`<li${task?' class="task-item"':''}>${text}</li>`);
+          }
+          out.push(`<${tag}>${items.join('')}</${tag}>`); continue;
+        }
+        // A paragraph ends before the next block-level construct.
+        const paragraph = [line]; i++;
+        while (i < lines.length && lines[i].trim() && !/^\s{0,3}(#{1,6}\s|```|~~~|>|([-+*]|\d+[.)])\s+|---+$)/.test(lines[i]) && !(isTableLine(lines[i]) && i+1<lines.length && isTableDivider(lines[i+1]))) paragraph.push(lines[i++]);
+        out.push(`<p>${paragraph.map(v=>inlineMarkdown(v.trim())).join('<br>')}</p>`);
+      }
+      return {html:out.join('\n'), firstHeading};
+    }
+    function plainText(markdown) {
+      return stripFrontMatter(markdown).body.replace(/```[\s\S]*?```/g,' ').replace(/!\[[^\]]*\]\([^)]*\)/g,' ').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[#>*_`~|]/g,' ').replace(/\s+/g,' ').trim();
+    }
+    async function loadFile(path) {
+      if (state.cache.has(path)) return state.cache.get(path);
+      const record = state.files.find(f=>f.path===path);
+      if (!record) throw new Error('فایل در فهرست مخزن پیدا نشد.');
+      const raw = await fetchText(fileUrl(path));
+      const parsed = stripFrontMatter(raw);
+      const item = {raw, body:parsed.body, meta:parsed.meta, text:plainText(raw), html:null, firstHeading:null};
+      state.cache.set(path,item);
+      return item;
+    }
+    function setArticleDirection() {
+      const requested = state.currentMeta.direction || (state.settings.direction !== 'auto' ? state.settings.direction : (state.config.direction || 'auto'));
+      const content = $('#articleContent');
+      if (requested === 'rtl' || requested === 'ltr') { content.dir = requested; return; }
+      const sample = content.textContent.slice(0,500);
+      const rtl = (sample.match(/[\u0590-\u08FF]/g)||[]).length;
+      const latin = (sample.match(/[A-Za-z]/g)||[]).length;
+      content.dir = rtl > latin * .35 ? 'rtl' : 'ltr';
+    }
+    function setCurrentHash(path) {
+      const hash = `#file=${encodeURIComponent(path)}`;
+      history.replaceState(null,'',hash);
+    }
+    async function openFile(path, options = {}) {
+      if (state.isLoading) return;
+      const target = state.flatFiles.find(f=>f.path===path);
+      if (!target) return;
+      state.isLoading = true;
+      state.current = target;
+      renderTreeSelection();
+      $('#articleContent').innerHTML = `<div class="loading-state"><div class="spinner"></div><div class="state-title">در حال باز کردن بخش</div><div class="state-description">${safeText(target.label || niceName(path))}</div></div>`;
+      $('#articleFooter').hidden = true;
+      $('#articleMeta').hidden = true;
+      $('#articleKind').textContent = target.path.split('/').length > 1 ? `فصل ${state.flatFiles.indexOf(target)+1}` : 'متن کتاب';
+      $('#breadcrumbs').innerHTML = `<span>کتابخانه</span><svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg><span class="crumb-current">${safeText(target.label || niceName(path))}</span>`;
+      setCurrentHash(path);
+      closeMobileSidebar();
+      try {
+        const item = await loadFile(path);
+        state.currentMeta = item.meta || {};
+        const rendered = parseMarkdown(item.body);
+        item.html = rendered.html; item.firstHeading = rendered.firstHeading;
+        if (item.meta.title || rendered.firstHeading) state.current.label = item.meta.title || rendered.firstHeading;
+        $('#breadcrumbs').innerHTML = `<span>کتابخانه</span><svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg><span class="crumb-current">${safeText(state.current.label || niceName(path))}</span>`;
+        $('#articleContent').innerHTML = item.html || '<p>این فایل محتوایی برای نمایش ندارد.</p>';
+        $('#articleContent').dir = 'auto';
+        setArticleDirection();
+        renderArticleMeta(item.meta);
+        buildToc();
+        updateBookmarkButton();
+        updateNavigation();
+        $('#articleFooter').hidden = false;
+        if (!options.keepScroll) window.scrollTo({top:0,behavior:'auto'});
+        restoreProgress(path, options);
+        const savedPosition = state.lastRead?.path === path ? state.lastRead.scrollY : undefined;
+        state.lastRead = {path, at:Date.now(), ...(Number.isFinite(savedPosition) ? {scrollY:savedPosition} : {})}; persist();
+        updateProgressUI();
+        $('#readerInner').setAttribute('data-current-path',path);
+        observeHeadings();
+      } catch (error) {
+        $('#articleContent').innerHTML = `<div class="error-state"><div class="state-title">بارگذاری این بخش ناموفق بود</div><div class="state-description">${safeText(error.message)}<br>اتصال اینترنت، عمومی بودن مخزن و نام شاخه را بررسی کن.</div><button class="state-action" id="retryButton">تلاش دوباره</button></div>`;
+        $('#retryButton')?.addEventListener('click',()=>{state.cache.delete(path); openFile(path,options);});
+      } finally { state.isLoading = false; }
+    }
+    function renderArticleMeta(meta = {}) {
+      const parts = [];
+      if (meta.date) parts.push(`<span><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>${safeText(meta.date)}</span>`);
+      if (meta.author) parts.push(`<span><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>${safeText(meta.author)}</span>`);
+      if (meta.reading_time) parts.push(`<span><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${safeText(meta.reading_time)}</span>`);
+      const el = $('#articleMeta'); el.innerHTML = parts.join(''); el.hidden = !parts.length;
+    }
+    function buildToc() {
+      const headings = $$('h2, h3', $('#articleContent'));
+      const nav = $('#tocList'); nav.innerHTML = '';
+      if (!headings.length) { nav.innerHTML = '<div class="toc-empty">این بخش عنوان فرعی ندارد.</div>'; return; }
+      headings.forEach(h => {
+        if (!h.id) h.id = 'section-' + Math.random().toString(36).slice(2,9);
+        const button = document.createElement('button'); button.className = `toc-link level-${h.tagName.slice(1)}`;
+        button.textContent = h.textContent; button.addEventListener('click',()=>{h.scrollIntoView({behavior:'smooth',block:'start'}); closeMobileSidebar();}); nav.append(button);
+      });
+    }
+    function observeHeadings() {
+      if (state.scrollObserver) state.scrollObserver.disconnect();
+      const headings = $$('h2,h3', $('#articleContent'));
+      if (!('IntersectionObserver' in window) || !headings.length) return;
+      state.scrollObserver = new IntersectionObserver(entries => {
+        const visible = entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top)[0];
+        if (!visible) return;
+        $$('.toc-link').forEach(button=>button.classList.toggle('active',button.textContent===visible.target.textContent));
+      }, {rootMargin:'-100px 0px -70% 0px',threshold:0});
+      headings.forEach(h=>state.scrollObserver.observe(h));
+    }
+    function updateNavigation() {
+      const index = state.flatFiles.findIndex(f=>f.path===state.current?.path);
+      const prev = state.flatFiles[index-1], next = state.flatFiles[index+1];
+      $('#previousButton').disabled = !prev; $('#nextButton').disabled = !next;
+      $('#previousTitle').textContent = prev?.label || 'ابتدای کتاب'; $('#nextTitle').textContent = next?.label || 'پایان کتاب';
+      $('#previousButton').onclick = () => prev && openFile(prev.path);
+      $('#nextButton').onclick = () => next && openFile(next.path);
+    }
+    function updateProgressUI() {
+      const count = state.flatFiles.length;
+      const done = Object.keys(state.readingProgress).filter(path=>(state.readingProgress[path]||0)>=90).length;
+      const currentIndex = state.flatFiles.findIndex(f=>f.path===state.current?.path);
+      const percent = count ? Math.round((done + (currentIndex>=0 && (state.readingProgress[state.current.path]||0)<90 ? (state.readingProgress[state.current.path]||0)/100 : 0))/count*100) : 0;
+      $('#progressText').textContent = `${Math.min(100,percent).toLocaleString('fa-IR')}٪`;
+      $('#progressFill').style.width = `${Math.min(100,percent)}%`;
+    }
+    function saveScrollProgress() {
+      if (!state.current) return;
+      clearTimeout(state.scrollSaveTimer);
+      state.scrollSaveTimer = setTimeout(() => {
+        const doc = document.documentElement;
+        const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+        const progress = Math.round(Math.min(100, Math.max(0, window.scrollY / max * 100)));
+        state.readingProgress[state.current.path] = progress;
+        if (state.lastRead) state.lastRead.scrollY = window.scrollY;
+        persist(); updateProgressUI();
+      }, 180);
+    }
+    function restoreProgress(path, options) {
+      const shouldRestore = options.restore !== false && state.lastRead?.path === path && Number.isFinite(state.lastRead.scrollY);
+      if (shouldRestore) requestAnimationFrame(()=>window.scrollTo({top:state.lastRead.scrollY,behavior:'auto'}));
+    }
+    function isBookmarked(path) { return state.bookmarks.some(item=>item.path===path); }
+    function toggleBookmark() {
+      if (!state.current) return;
+      const existing = state.bookmarks.findIndex(item=>item.path===state.current.path);
+      if (existing >= 0) { state.bookmarks.splice(existing,1); showToast('نشانک حذف شد'); }
+      else { state.bookmarks.push({path:state.current.path,label:state.current.label || niceName(state.current.path),added:Date.now()}); showToast('به نشانک‌ها اضافه شد'); }
+      persist(); updateBookmarkButton(); updateBookmarkCount();
+    }
+    function updateBookmarkButton() {
+      const saved = !!state.current && isBookmarked(state.current.path);
+      $('#bookmarkButton').classList.toggle('active',saved);
+      $('#bookmarkButton').title = saved ? 'حذف از نشانک‌ها' : 'افزودن به نشانک‌ها';
+      $('#bookmarkButton').setAttribute('aria-label',$('#bookmarkButton').title);
+    }
+    function updateBookmarkCount() { $('#bookmarkCount').textContent = state.bookmarks.length.toLocaleString('fa-IR'); }
+    function openBookmarks() {
+      const host = $('#bookmarksList'); host.innerHTML = '';
+      if (!state.bookmarks.length) host.innerHTML = '<div class="dialog-hint">هنوز نشانکی ذخیره نکرده‌ای. با آیکون نشانک کنار متن، بخش‌های مهم را نگه دار.</div>';
+      state.bookmarks.forEach(item => {
+        const button = document.createElement('button'); button.className = 'search-result';
+        button.innerHTML = `<span class="result-icon">${icons.file}</span><span class="result-text"><span class="result-title">${safeText(item.label)}</span><span class="result-path">${safeText(item.path)}</span></span>`;
+        button.addEventListener('click',()=>{closeOverlay('bookmarksOverlay');openFile(item.path);}); host.append(button);
+      });
+      $('#bookmarksOverlay').classList.add('open');
+    }
+    function updateBookmarkButtonFromMobile() { $('#mobileBookmark').onclick = toggleBookmark; }
+    function openOverlay(id) { $('#'+id).classList.add('open'); }
+    function closeOverlay(id) { $('#'+id).classList.remove('open'); }
+    function closeMobileSidebar() { $('#sidebar').classList.remove('mobile-open'); $('#mobileScrim').classList.remove('show'); }
+    function toggleMobileSidebar() { $('#sidebar').classList.toggle('mobile-open'); $('#mobileScrim').classList.toggle('show'); }
+    function applySettings(updateControls = true) {
+      const s = state.settings;
+      document.body.dataset.theme = s.theme;
+      document.documentElement.style.setProperty('--reader-size', `${s.fontSize}px`);
+      document.documentElement.style.setProperty('--reader-leading', s.lineHeight);
+      document.documentElement.style.setProperty('--reader-width', s.width);
+      const fonts = {
+        fa: ['"Vazirmatn", "Noto Sans Arabic", Tahoma, Arial, sans-serif', '"Iowan Old Style", "Palatino Linotype", Georgia, serif'],
+        serif: ['"Noto Naskh Arabic", Georgia, serif', '"Iowan Old Style", "Palatino Linotype", Georgia, serif'],
+        sans: ['"Noto Sans Arabic", Arial, sans-serif', '"Noto Sans", Arial, sans-serif'],
+        system: ['system-ui, sans-serif', 'system-ui, sans-serif']
+      };
+      const fontPair = fonts[s.font] || fonts.fa;
+      document.documentElement.style.setProperty('--reading-font', fontPair[0]);
+      document.documentElement.style.setProperty('--reading-font-ltr', fontPair[1]);
+      $$('[data-theme-choice]').forEach(button=>button.classList.toggle('selected',button.dataset.themeChoice===s.theme));
+      $('#themeQuickButton').classList.toggle('active',s.theme!=='light');
+      if (updateControls) {
+        $('#fontSizeRange').value = s.fontSize; $('#fontSizeValue').textContent = `${s.fontSize.toLocaleString('fa-IR')} پیکسل`;
+        $('#lineHeightRange').value = s.lineHeight; $('#lineHeightValue').textContent = Number(s.lineHeight).toLocaleString('fa-IR',{maximumFractionDigits:2});
+        $('#widthSelect').value = s.width; $('#fontSelect').value = s.font; $('#directionSelect').value = s.direction;
+      }
+      if (state.current) setArticleDirection();
+      const meta = $('meta[name="theme-color"]'); if (meta) meta.content = s.theme==='dark'?'#171a18':s.theme==='sepia'?'#f1e9da':'#f6f5f1';
+    }
+    function setTheme(theme) { state.settings.theme = theme; applySettings(); persist(); }
+    function getSearchCorpus() { return state.flatFiles.slice(); }
+    async function runSearch(query) {
+      const results = $('#searchResults'); const q = query.trim().toLocaleLowerCase();
+      if (q.length < 2) { results.innerHTML = '<div class="dialog-hint">برای جست‌وجو حداقل دو حرف وارد کن.</div>'; return; }
+      results.innerHTML = '<div class="dialog-hint"><span class="spinner" style="display:inline-block;vertical-align:middle;margin-inline-end:8px"></span>در حال جست‌وجو در فصل‌ها...</div>';
+      const files = getSearchCorpus(); const matches = []; let completed = 0;
+      const workers = Array.from({length:Math.min(5,files.length)}, async () => {
+        while (files.length) {
+          const file = files.shift();
+          try {
+            const item = await loadFile(file.path); const lower = item.text.toLocaleLowerCase(); const index = lower.indexOf(q);
+            if (index >= 0) {
+              const start = Math.max(0,index-70), end = Math.min(item.text.length,index+q.length+115);
+              matches.push({path:file.path,label:item.meta.title || file.label || niceName(file.path),snippet:item.text.slice(start,end),index});
+            }
+          } catch (error) { console.warn('Search skipped',file.path,error); }
+          completed++;
+          if (completed % 8 === 0) results.innerHTML = `<div class="dialog-hint">در حال بررسی ${completed.toLocaleString('fa-IR')} از ${state.flatFiles.length.toLocaleString('fa-IR')} بخش...</div>`;
+        }
+      });
+      await Promise.all(workers);
+      matches.sort((a,b)=>a.index-b.index);
+      if (!matches.length) { results.innerHTML = '<div class="dialog-hint">نتیجه‌ای برای این عبارت پیدا نشد.</div>'; return; }
+      results.innerHTML = '';
+      matches.slice(0,35).forEach(match => {
+        const button = document.createElement('button'); button.className = 'search-result';
+        const safeSnippet = safeText(match.snippet); const escaped = escapeRegExp(safeText(q));
+        const highlighted = safeSnippet.replace(new RegExp(escaped,'ig'),found=>`<mark>${found}</mark>`);
+        button.innerHTML = `<span class="result-icon">${icons.file}</span><span class="result-text"><span class="result-title">${safeText(match.label)}</span><span class="result-path">${safeText(match.path)}</span><span class="result-snippet">…${highlighted}…</span></span>`;
+        button.addEventListener('click',()=>{closeOverlay('searchOverlay');openFile(match.path);}); results.append(button);
+      });
+    }
+    function startSearch() { openOverlay('searchOverlay'); $('#searchInput').value=''; $('#searchResults').innerHTML='<div class="dialog-hint">برای جست‌وجو حداقل دو حرف وارد کن.</div>'; setTimeout(()=>$('#searchInput').focus(),80); }
+    function continueReading() {
+      const path = state.lastRead?.path || state.flatFiles[0]?.path;
+      if (path) openFile(path,{keepScroll:true});
+      else showToast('هنوز محتوایی برای مطالعه وجود ندارد.');
+    }
+    function bootError(error) {
+      console.error(error);
+      const message = error.message || 'خطای نامشخص';
+      $('#chapterTree').innerHTML = '<div class="toc-empty" style="padding:8px">فهرست بارگذاری نشد.</div>';
+      $('#articleContent').innerHTML = `<div class="error-state"><div class="state-title">اتصال به کتاب برقرار نشد</div><div class="state-description">${safeText(message)}<br><br><b>مواردی که بررسی کن:</b><br>۱. مخزن GitHub باید Public باشد.<br>۲. پوشهٔ contentDir و فایل‌های Markdown باید در شاخهٔ منتشرشده وجود داشته باشند.<br>۳. در سایت با آدرس GitHub Pages باز شده باشی یا repository را در book.json مشخص کرده باشی.<br>۴. محدودیت درخواست API گیت‌هاب تمام نشده باشد.</div><button class="state-action" id="reloadButton">بارگذاری دوباره</button></div>`;
+      $('#reloadButton')?.addEventListener('click',()=>location.reload());
+    }
+    function wireEvents() {
+      $('#menuButton').addEventListener('click',()=>{ if (window.matchMedia('(max-width: 760px)').matches) toggleMobileSidebar(); else document.body.classList.toggle('hide-sidebar'); });
+      $('#mobileMenu').addEventListener('click',toggleMobileSidebar);
+      $('#mobileScrim').addEventListener('click',closeMobileSidebar);
+      $('#searchButton').addEventListener('click',startSearch); $('#mobileSearch').addEventListener('click',startSearch);
+      $('#settingsButton').addEventListener('click',()=>openOverlay('settingsOverlay'));
+      $('#mobileSettings').addEventListener('click',()=>openOverlay('settingsOverlay'));
+      $('#themeQuickButton').addEventListener('click',()=>setTheme(state.settings.theme==='light'?'dark':state.settings.theme==='dark'?'sepia':'light'));
+      $('#bookmarkButton').addEventListener('click',toggleBookmark); updateBookmarkButtonFromMobile();
+      $('#copyLinkButton').addEventListener('click',async()=>{
+        if (!state.current) return;
+        const link = location.href.split('#')[0] + `#file=${encodeURIComponent(state.current.path)}`;
+        try { await navigator.clipboard.writeText(link); showToast('پیوند این بخش کپی شد'); }
+        catch (_) { showToast('مرورگر اجازهٔ کپی نداد'); }
+      });
+      $('#printButton').addEventListener('click',()=>window.print());
+      $('#showBookmarks').addEventListener('click',openBookmarks);
+      $('#continueReading').addEventListener('click',continueReading);
+      $('#mobileBookmark').addEventListener('click',toggleBookmark);
+      $$('[data-close]').forEach(button=>button.addEventListener('click',()=>closeOverlay(button.dataset.close)));
+      $$('.overlay').forEach(overlay=>overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.classList.remove('open');}));
+      $$('[data-theme-choice]').forEach(button=>button.addEventListener('click',()=>setTheme(button.dataset.themeChoice)));
+      $('#fontSizeRange').addEventListener('input',event=>{state.settings.fontSize=Number(event.target.value);applySettings(false);$('#fontSizeValue').textContent=`${state.settings.fontSize.toLocaleString('fa-IR')} پیکسل`;persist();});
+      $('#lineHeightRange').addEventListener('input',event=>{state.settings.lineHeight=Number(event.target.value);applySettings(false);$('#lineHeightValue').textContent=Number(state.settings.lineHeight).toLocaleString('fa-IR',{maximumFractionDigits:2});persist();});
+      $('#widthSelect').addEventListener('change',event=>{state.settings.width=event.target.value;applySettings();persist();});
+      $('#fontSelect').addEventListener('change',event=>{state.settings.font=event.target.value;applySettings();persist();});
+      $('#directionSelect').addEventListener('change',event=>{state.settings.direction=event.target.value;applySettings();persist();});
+      $('#searchInput').addEventListener('input',event=>{clearTimeout(state.searchTimer);const value=event.target.value;state.searchTimer=setTimeout(()=>runSearch(value),280);});
+      window.addEventListener('scroll',saveScrollProgress,{passive:true});
+      window.addEventListener('keydown',event=>{
+        if ((event.ctrlKey||event.metaKey) && event.key.toLowerCase()==='k') { event.preventDefault(); startSearch(); }
+        if (event.key==='Escape') { $$('.overlay.open').forEach(o=>o.classList.remove('open')); closeMobileSidebar(); }
+        if ((event.key==='[' || event.key===']') && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) {
+          const index=state.flatFiles.findIndex(f=>f.path===state.current?.path); const next=state.flatFiles[index+(event.key==='['?-1:1)]; if(next)openFile(next.path);
+        }
+      });
+      window.addEventListener('hashchange',()=>{
+        const match = location.hash.match(/(?:^#|&)file=([^&]+)/);
+        const section = location.hash.match(/[&?]section=([^&]+)/);
+        if (match) {
+          const path=decodeURIComponent(match[1]);
+          if(path!==state.current?.path && state.flatFiles.some(f=>f.path===path)) openFile(path);
+          if(section) setTimeout(()=>{const id=decodeURIComponent(section[1]);document.getElementById(id)?.scrollIntoView({behavior:'smooth'});},450);
+        }
+      });
+    }
+
+    async function init() {
+      wireEvents();
+      try {
+        await loadConfig();
+        const storageScope = state.repo ? `${state.repo.owner}/${state.repo.repo}` : location.pathname;
+        STORAGE_KEY = `md-reader:v1:${storageScope}`;
+        loadStored();
+        await discoverFiles();
+        const hash = location.hash.match(/(?:^#|&)file=([^&]+)/);
+        const sectionHash = location.hash.match(/[&?]section=([^&]+)/);
+        const requested = hash ? decodeURIComponent(hash[1]) : state.lastRead?.path;
+        const first = state.flatFiles.find(f=>f.path===requested) || state.flatFiles[0];
+        if (first) {
+          // Expand all folders that contain the first file so its location is visible.
+          const dirs = treeRelativePath(first.path).split('/').slice(0,-1);
+          for (let i=1;i<=dirs.length;i++) state.expanded.add(dirs.slice(0,i).join('/'));
+          renderTree();
+          openFile(first.path,{restore:!hash});
+          if (sectionHash) setTimeout(()=>document.getElementById(decodeURIComponent(sectionHash[1]))?.scrollIntoView({behavior:'smooth'}),500);
+        }
+      } catch (error) { bootError(error); }
+    }
+    init();
+  })();
+  </script>
+</body>
+</html>

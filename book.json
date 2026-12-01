@@ -1,0 +1,16 @@
+{
+  "title": "عنوان کتاب",
+  "subtitle": "ترجمهٔ فارسی و یادداشت‌ها",
+  "author": "نام نویسنده",
+  "translator": "نام مترجم",
+  "brand": "کتاب‌خوان",
+  "language": "fa",
+  "direction": "auto",
+  "repository": "",
+  "branch": "",
+  "contentDir": "chapters",
+  "extensions": [".md", ".markdown"],
+  "exclude": ["**/drafts/**", "**/_*"] ,
+  "copyright": "© نام صاحب اثر یا مترجم — توضیح مجوز انتشار",
+  "description": "توضیح کوتاهی دربارهٔ این کتاب"
+}
